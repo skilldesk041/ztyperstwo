@@ -138,7 +138,7 @@ export default function Playground() {
         if (!student?.id || !deviceToken) return;
 
         const unsub = onSnapshot(doc(db, 'student_sessions', student.id), (snap) => {
-            // Never disconnect on a stale cached snapshot right after "Login Here".
+            // Ignore local cache snapshot before server confirms the active session.
             if (snap.metadata?.fromCache) return;
             if (!snap.exists()) {
                 // Session was revoked or deleted by admin
@@ -146,11 +146,9 @@ export default function Playground() {
                 handleLogout(false);
             } else {
                 const ses = snap.data();
-                // Ignore stale pre-override snapshot belonging to an older login timestamp.
-                if (loginTime && Number(ses.loginAt || 0) < Number(loginTime)) return;
                 if (ses.deviceToken && ses.deviceToken !== deviceToken) {
-                    // Another device logged in
-                    alert('Your account was logged in from another device. You have been disconnected.');
+                    // Another device logged in — immediately log out this old device
+                    alert('Your account was logged in from another device. You have been logged out.');
                     handleLogout(false);
                 }
             }
@@ -159,7 +157,7 @@ export default function Playground() {
         });
 
         return () => unsub();
-    }, [student?.id, deviceToken, loginTime]);
+    }, [student?.id, deviceToken]);
 
     // ---------- SESSION TIMER (1 Hour) ----------
     useEffect(() => {

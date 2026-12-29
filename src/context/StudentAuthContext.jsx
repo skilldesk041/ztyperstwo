@@ -122,16 +122,15 @@ export function StudentAuthProvider({ children }) {
         if (!student?.id || !deviceToken) return undefined;
 
         const unsub = onSnapshot(doc(db, 'student_sessions', student.id), (snap) => {
-            // Never log out a freshly overridden device due to a stale cached snapshot.
+            // Ignore local cache snapshot before server confirms the active session.
             if (snap.metadata?.fromCache) return;
             if (!snap.exists()) {
                 studentLogout(false);
                 return;
             }
             const data = snap.data();
-            if (loginTime && Number(data.loginAt || 0) < Number(loginTime)) return;
             if (data.deviceToken && data.deviceToken !== deviceToken) {
-                // Session superseded by another device
+                // Another device logged in — immediately log out this old device
                 studentLogout(false);
             }
         }, error => {
@@ -139,7 +138,7 @@ export function StudentAuthProvider({ children }) {
         });
 
         return () => unsub();
-    }, [student?.id, deviceToken, loginTime, studentLogout]);
+    }, [student?.id, deviceToken, studentLogout]);
 
     const saveSession = (studentData, token) => {
         const now = Date.now();
