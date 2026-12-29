@@ -1,9 +1,9 @@
-import { useState } from 'react';
+﻿import { useState, useEffect, useRef } from 'react';
 import { NavLink, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { useStudentAuth } from '../context/StudentAuthContext';
 import { useTheme } from '../context/ThemeContext';
-import { FiHome, FiAward, FiBarChart2, FiLogOut, FiSettings, FiType, FiRadio, FiSun, FiMoon, FiMenu, FiX, FiUsers, FiPlay, FiUserPlus, FiPackage, FiClipboard, FiActivity, FiCalendar, FiUser, FiFileText, FiShield } from 'react-icons/fi';
+import { FiHome, FiAward, FiBarChart2, FiLogOut, FiSettings, FiType, FiRadio, FiSun, FiMoon, FiMenu, FiX, FiUsers, FiPlay, FiUserPlus, FiPackage, FiClipboard, FiActivity, FiCalendar, FiUser, FiFileText, FiShield, FiChevronDown } from 'react-icons/fi';
 
 export default function Navbar() {
     const { user, isAdmin, logout } = useAuth();
@@ -11,6 +11,19 @@ export default function Navbar() {
     const { isDark, toggleTheme } = useTheme();
     const navigate = useNavigate();
     const [sidebarOpen, setSidebarOpen] = useState(false);
+    const [accountOpen, setAccountOpen] = useState(false);
+    const accountMenuRef = useRef(null);
+
+    useEffect(() => {
+        if (!accountOpen) return undefined;
+        const onDocClick = (e) => {
+            if (accountMenuRef.current && !accountMenuRef.current.contains(e.target)) {
+                setAccountOpen(false);
+            }
+        };
+        document.addEventListener('mousedown', onDocClick);
+        return () => document.removeEventListener('mousedown', onDocClick);
+    }, [accountOpen]);
 
     const handleLogout = async () => {
         await logout();
@@ -32,17 +45,126 @@ export default function Navbar() {
         { to: '/enroll', icon: <FiUserPlus size={15} />, label: 'Enroll Now' },
     ];
 
+    const closeAccount = () => { setAccountOpen(false); closeSidebar(); };
+
+    const dropdownItemStyle = {
+        display: 'flex',
+        alignItems: 'center',
+        gap: '9px',
+        padding: '9px 12px',
+        borderRadius: '8px',
+        fontSize: '13.5px',
+        fontWeight: 500,
+        color: 'var(--text-primary)',
+        textDecoration: 'none',
+        whiteSpace: 'nowrap',
+        transition: 'background 0.15s ease',
+        border: 'none',
+        background: 'transparent',
+        width: '100%',
+        textAlign: 'left',
+        cursor: 'pointer',
+    };
+
     const account = !user && !student ? <>
         <NavLink className="zt-auth zt-login" to="/login" onClick={closeSidebar}>Login</NavLink>
         <NavLink className="zt-auth" to="/enroll" onClick={closeSidebar}>Sign Up</NavLink>
-    </> : <details style={{position:'relative'}}>
-        <summary style={{cursor:'pointer'}}>Account</summary>
-        <div style={{position:'absolute',right:0,background:'var(--bg-secondary)',padding:16,borderRadius:12,zIndex:4}}>
-          {isAdmin() && <><NavLink onClick={closeSidebar} to="/admin">Admin Dashboard</NavLink><br/></>}
-          <NavLink onClick={closeSidebar} to={student?'/student/profile':'/profile'}>Profile</NavLink><br/>
-          <NavLink onClick={closeSidebar} to={student?'/student/dashboard':isAdmin()?'/admin':'/profile'}>Dashboard</NavLink>
+    </> : (
+        <div ref={accountMenuRef} style={{ position: 'relative' }}>
+            <button
+                type="button"
+                onClick={() => setAccountOpen(o => !o)}
+                aria-expanded={accountOpen}
+                aria-haspopup="menu"
+                className={`nav-link ${accountOpen ? 'active' : ''}`}
+                style={{
+                    border: '1px solid var(--bg-glass-border)',
+                    background: accountOpen ? 'var(--bg-input)' : 'var(--bg-secondary)',
+                    cursor: 'pointer',
+                    padding: '6px 12px',
+                    borderRadius: '10px',
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    gap: '6px',
+                    fontSize: '13.5px',
+                    fontWeight: 500,
+                    color: 'var(--text-primary)',
+                    whiteSpace: 'nowrap',
+                }}
+            >
+                <FiUser size={15} />
+                <span>Account</span>
+                <FiChevronDown size={14} style={{ transform: accountOpen ? 'rotate(180deg)' : 'none', transition: 'transform 0.18s ease' }} />
+            </button>
+
+            {accountOpen && (
+                <div
+                    role="menu"
+                    style={{
+                        position: 'absolute',
+                        top: 'calc(100% + 8px)',
+                        right: 0,
+                        minWidth: '210px',
+                        padding: '6px',
+                        borderRadius: '12px',
+                        background: 'var(--bg-secondary)',
+                        border: '1px solid var(--bg-glass-border)',
+                        boxShadow: '0 14px 34px rgba(15, 23, 42, 0.16)',
+                        zIndex: 1000,
+                        display: 'flex',
+                        flexDirection: 'column',
+                        gap: '2px',
+                    }}
+                >
+                    {isAdmin() && (
+                        <NavLink
+                            to="/admin"
+                            onClick={closeAccount}
+                            style={dropdownItemStyle}
+                            onMouseEnter={e => { e.currentTarget.style.background = 'var(--bg-input)'; }}
+                            onMouseLeave={e => { e.currentTarget.style.background = 'transparent'; }}
+                        >
+                            <FiSettings size={15} style={{ color: 'var(--accent-primary)' }} />
+                            <span>Admin Dashboard</span>
+                        </NavLink>
+                    )}
+                    {student && (
+                        <NavLink
+                            to="/student/dashboard"
+                            onClick={closeAccount}
+                            style={dropdownItemStyle}
+                            onMouseEnter={e => { e.currentTarget.style.background = 'var(--bg-input)'; }}
+                            onMouseLeave={e => { e.currentTarget.style.background = 'transparent'; }}
+                        >
+                            <FiActivity size={15} style={{ color: 'var(--accent-primary)' }} />
+                            <span>Student Dashboard</span>
+                        </NavLink>
+                    )}
+                    <NavLink
+                        to={student ? '/student/profile' : '/profile'}
+                        onClick={closeAccount}
+                        style={dropdownItemStyle}
+                        onMouseEnter={e => { e.currentTarget.style.background = 'var(--bg-input)'; }}
+                        onMouseLeave={e => { e.currentTarget.style.background = 'transparent'; }}
+                    >
+                        <FiUser size={15} style={{ color: 'var(--text-secondary)' }} />
+                        <span>Profile</span>
+                    </NavLink>
+                    <div style={{ height: '1px', background: 'var(--bg-glass-border)', margin: '4px 6px' }} />
+                    <button
+                        type="button"
+                        onClick={() => { setAccountOpen(false); handleLogout(); }}
+                        style={{ ...dropdownItemStyle, color: 'var(--accent-danger)' }}
+                        onMouseEnter={e => { e.currentTarget.style.background = 'rgba(220,38,38,0.08)'; }}
+                        onMouseLeave={e => { e.currentTarget.style.background = 'transparent'; }}
+                    >
+                        <FiLogOut size={15} />
+                        <span>Logout</span>
+                    </button>
+                </div>
+            )}
         </div>
-    </details>;
+    );
 
     const adminLinks = [
         { to: '/admin', icon: <FiSettings size={18} />, label: 'Dashboard' },
