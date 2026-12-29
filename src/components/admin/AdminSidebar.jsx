@@ -10,6 +10,7 @@ import {
   FiChevronRight,
   FiClipboard,
   FiCode,
+  FiGrid,
   FiHome,
   FiLayers,
   FiLink,
@@ -25,9 +26,16 @@ import {
 
 const NAV_GROUPS = [
   {
+    id: 'home',
+    label: 'Home Page',
+    icon: FiHome,
+    to: '/',
+    end: true,
+  },
+  {
     id: 'command',
     label: 'Admin Command',
-    icon: FiHome,
+    icon: FiGrid,
     to: '/admin',
     end: true,
   },

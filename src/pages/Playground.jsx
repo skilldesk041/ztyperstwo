@@ -2,7 +2,7 @@ import { useState, useEffect, useRef, useCallback } from 'react';
 import { doc, setDoc, onSnapshot, collection, getDoc, deleteDoc, query, where, serverTimestamp } from 'firebase/firestore';
 import { signInAnonymously, signInWithCustomToken, signOut } from 'firebase/auth';
 import { httpsCallable } from 'firebase/functions';
-import { db, auth, functions } from '../lib/firebase';
+import { studentDb as db, studentAuth as auth, studentFunctions as functions } from '../lib/firebase';
 
 const usePlaygroundFunctions = import.meta.env.MODE === 'emulator' ||
     (import.meta.env.DEV && import.meta.env.VITE_USE_FIREBASE_EMULATOR === 'true');
@@ -24,7 +24,7 @@ let pendingIdentity;
 function prepareIdentity() {
     if (!pendingIdentity) {
         pendingIdentity = auth.authStateReady().then(async () => {
-            if (auth.currentUser && !auth.currentUser.isAnonymous) throw new Error("Sign out of the admin panel before joining as a student.");
+            if (auth.currentUser && !auth.currentUser.isAnonymous) throw new Error("Student session unavailable. Please reload the page.");
             const user = auth.currentUser || (await signInAnonymously(auth)).user;
             return user.getIdToken();
         }).finally(() => { pendingIdentity = null; });
@@ -138,12 +138,16 @@ export default function Playground() {
         if (!student?.id || !deviceToken) return;
 
         const unsub = onSnapshot(doc(db, 'student_sessions', student.id), (snap) => {
+            // Never disconnect on a stale cached snapshot right after "Login Here".
+            if (snap.metadata?.fromCache) return;
             if (!snap.exists()) {
                 // Session was revoked or deleted by admin
                 alert('Your session has expired or was revoked. Please log in again.');
                 handleLogout(false);
             } else {
                 const ses = snap.data();
+                // Ignore stale pre-override snapshot belonging to an older login timestamp.
+                if (loginTime && Number(ses.loginAt || 0) < Number(loginTime)) return;
                 if (ses.deviceToken && ses.deviceToken !== deviceToken) {
                     // Another device logged in
                     alert('Your account was logged in from another device. You have been disconnected.');
@@ -155,7 +159,7 @@ export default function Playground() {
         });
 
         return () => unsub();
-    }, [student?.id, deviceToken]);
+    }, [student?.id, deviceToken, loginTime]);
 
     // ---------- SESSION TIMER (1 Hour) ----------
     useEffect(() => {
@@ -1044,8 +1048,8 @@ export default function Playground() {
                                     Continuing will log out the session on your other device.
                                 </p>
                                 <div style={{ display: 'flex', gap: '8px' }}>
-                                    <button type="button" onClick={() => handleLogin(true)} className="btn btn-primary btn-sm" style={{ flex: 1 }}>
-                                        Login Here
+                                    <button type="button" disabled={loggingIn} onClick={() => handleLogin(true)} className="btn btn-primary btn-sm" style={{ flex: 1 }}>
+                                        {loggingIn ? 'Logging in...' : 'Login Here'}
                                     </button>
                                     <button type="button" onClick={() => setForceLoginPrompt(false)} className="btn btn-secondary btn-sm">
                                         Cancel

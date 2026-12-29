@@ -1,7 +1,7 @@
 import { createContext, useContext, useState, useEffect, useCallback } from 'react';
 import { doc, onSnapshot, deleteDoc } from 'firebase/firestore';
 import { signOut } from 'firebase/auth';
-import { db, auth } from '../lib/firebase';
+import { studentDb as db, studentAuth as auth } from '../lib/firebase';
 
 const SESSION_KEY = 'ztypers_student_session';
 const SESSION_DURATION = 60 * 60 * 1000; // 1 hour
@@ -122,11 +122,14 @@ export function StudentAuthProvider({ children }) {
         if (!student?.id || !deviceToken) return undefined;
 
         const unsub = onSnapshot(doc(db, 'student_sessions', student.id), (snap) => {
+            // Never log out a freshly overridden device due to a stale cached snapshot.
+            if (snap.metadata?.fromCache) return;
             if (!snap.exists()) {
                 studentLogout(false);
                 return;
             }
             const data = snap.data();
+            if (loginTime && Number(data.loginAt || 0) < Number(loginTime)) return;
             if (data.deviceToken && data.deviceToken !== deviceToken) {
                 // Session superseded by another device
                 studentLogout(false);
@@ -136,7 +139,7 @@ export function StudentAuthProvider({ children }) {
         });
 
         return () => unsub();
-    }, [student?.id, deviceToken, studentLogout]);
+    }, [student?.id, deviceToken, loginTime, studentLogout]);
 
     const saveSession = (studentData, token) => {
         const now = Date.now();

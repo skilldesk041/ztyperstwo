@@ -92,7 +92,7 @@ export default async function login(req, res) {
         typeof password !== 'string' || !password.trim() || password.length > 256 ||
         typeof token !== 'string' || token.length > 4096) return res.status(400).end();
     const ip = req.headers['x-real-ip'] || req.socket?.remoteAddress;
-    if (limited('ip:' + ip, 600) || limited('student:' + studentId, 8)) {
+    if (limited('ip:' + ip, 600) || (forceOverride !== true && limited('student:' + studentId, 8))) {
         return res.status(429).json({ error: 'Too many attempts. Retry in one minute.' });
     }
     try {

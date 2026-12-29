@@ -38,6 +38,7 @@ export default function Navbar() {
     </> : <details style={{position:'relative'}}>
         <summary style={{cursor:'pointer'}}>Account</summary>
         <div style={{position:'absolute',right:0,background:'var(--bg-secondary)',padding:16,borderRadius:12,zIndex:4}}>
+          {isAdmin() && <><NavLink onClick={closeSidebar} to="/admin">Admin Dashboard</NavLink><br/></>}
           <NavLink onClick={closeSidebar} to={student?'/student/profile':'/profile'}>Profile</NavLink><br/>
           <NavLink onClick={closeSidebar} to={student?'/student/dashboard':isAdmin()?'/admin':'/profile'}>Dashboard</NavLink>
         </div>
@@ -90,6 +91,12 @@ export default function Navbar() {
                     ))}
 
                     <NavLink className="nav-link" to="/download">Download</NavLink>
+                    {user && isAdmin() && (
+                        <NavLink to="/admin" className={({ isActive }) => `nav-link ${isActive ? 'active' : ''}`}>
+                            <FiSettings size={15} />
+                            <span className="nav-text">Admin</span>
+                        </NavLink>
+                    )}
                     {account}
                     <button type="button" onClick={toggleTheme} className="theme-toggle" title={isDark ? 'Light Mode' : 'Dark Mode'} aria-label={isDark ? 'Switch to light mode' : 'Switch to dark mode'}>
                         {isDark ? <FiSun size={17} /> : <FiMoon size={17} />}
