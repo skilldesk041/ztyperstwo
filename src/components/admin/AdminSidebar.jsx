@@ -1,6 +1,5 @@
 import { useState } from 'react';
 import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom';
-import { useAuth } from '../../context/AuthContext';
 import { APP_BUILD_TIME, APP_ENV, APP_VERSION_LABEL, APP_VERSION_SHORT } from '../../lib/appVersion';
 import {
   FiActivity,
@@ -15,12 +14,10 @@ import {
   FiHome,
   FiLayers,
   FiLink,
-  FiLogOut,
   FiPlay,
   FiRadio,
   FiSettings,
   FiShield,
-  FiUser,
   FiUsers,
   FiX,
 } from 'react-icons/fi';
@@ -143,7 +140,6 @@ export default function AdminSidebar({
   onCloseMobile,
   hasLiveMatch = false,
 }) {
-  const { logout } = useAuth();
   const location = useLocation();
   const navigate = useNavigate();
   const [openGroups, setOpenGroups] = useState({ reports: false });
@@ -159,12 +155,6 @@ export default function AdminSidebar({
 
   const toggleGroup = (id) => {
     setOpenGroups(prev => ({ ...prev, [id]: !prev[id] }));
-  };
-
-  const handleLogout = async () => {
-    await logout();
-    onCloseMobile?.();
-    navigate('/');
   };
 
   const handleLinkClick = () => {
@@ -319,33 +309,6 @@ export default function AdminSidebar({
       </nav>
 
       <div className="adm-sidebar-footer">
-        <Link
-          to="/admin/profile"
-          onClick={handleLinkClick}
-          className={`adm-nav-item ${location.pathname === '/admin/profile' && !location.search ? 'active' : ''}`}
-          title={collapsed ? 'Admin Profile' : undefined}
-        >
-          <span className="adm-nav-item-icon"><FiUser size={16} /></span>
-          <span className="adm-nav-label">Admin Profile</span>
-        </Link>
-        <Link
-          to="/admin/profile?tab=security"
-          onClick={handleLinkClick}
-          className={`adm-nav-item ${location.pathname === '/admin/profile' && location.search === '?tab=security' ? 'active' : ''}`}
-          title={collapsed ? 'Security Settings' : undefined}
-        >
-          <span className="adm-nav-item-icon"><FiShield size={16} /></span>
-          <span className="adm-nav-label">Security Settings</span>
-        </Link>
-        <button
-          type="button"
-          onClick={handleLogout}
-          className="adm-nav-item"
-          title={collapsed ? 'Logout' : undefined}
-        >
-          <span className="adm-nav-item-icon"><FiLogOut size={16} /></span>
-          <span className="adm-nav-label">Logout</span>
-        </button>
         <div
           className="adm-version-badge"
           title={`${APP_ENV} · ${APP_VERSION_LABEL} · Built ${APP_BUILD_TIME}`}
