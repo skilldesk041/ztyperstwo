@@ -4,18 +4,20 @@ import { useAuth } from '../context/AuthContext';
 import { useStudentAuth } from '../context/StudentAuthContext';
 import { useTheme } from '../context/ThemeContext';
 import {
-    LuHouse, LuTrophy, LuChartColumn, LuLogOut, LuSettings, LuKeyboard,
+    LuHouse, LuTrophy, LuChartColumn, LuLogOut, LuLogIn, LuSettings, LuKeyboard,
     LuRadio, LuSun, LuMoon, LuMenu, LuX, LuUsers, LuPlay, LuUserPlus,
     LuLayers, LuClipboardList, LuActivity, LuCalendar, LuUser, LuFileText,
-    LuShieldCheck, LuChevronDown, LuDownload, LuCodeXml, LuWallet
+    LuShieldCheck, LuChevronDown, LuDownload, LuCodeXml, LuWallet, LuQrCode
 } from 'react-icons/lu';
+import QrScannerModal from './QrScannerModal';
 
 export default function Navbar() {
     const { user, isAdmin, logout } = useAuth();
-    const { student } = useStudentAuth();
+    const { student, deviceToken } = useStudentAuth();
     const { isDark, toggleTheme } = useTheme();
     const navigate = useNavigate();
     const [sidebarOpen, setSidebarOpen] = useState(false);
+    const [scannerOpen, setScannerOpen] = useState(false);
 
     const handleLogout = async () => {
         await logout();
@@ -77,11 +79,101 @@ export default function Navbar() {
         };
 
         if (!user && !student) {
+            if (inSidebar) {
+                return (
+                    <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', padding: '10px 4px 6px' }}>
+                        <NavLink
+                            to="/login"
+                            onClick={closeSidebar}
+                            style={{
+                                display: 'flex',
+                                alignItems: 'center',
+                                justifyContent: 'center',
+                                gap: '8px',
+                                height: '42px',
+                                borderRadius: '10px',
+                                border: '1px solid var(--bg-glass-border)',
+                                background: 'var(--bg-secondary)',
+                                color: 'var(--text-primary)',
+                                textDecoration: 'none',
+                                fontSize: '14px',
+                                fontWeight: 600,
+                            }}
+                        >
+                            <LuLogIn size={16} strokeWidth={1.9} />
+                            <span>Login</span>
+                        </NavLink>
+                        <NavLink
+                            to="/enroll"
+                            onClick={closeSidebar}
+                            style={{
+                                display: 'flex',
+                                alignItems: 'center',
+                                justifyContent: 'center',
+                                gap: '8px',
+                                height: '42px',
+                                borderRadius: '10px',
+                                border: 'none',
+                                background: 'linear-gradient(135deg, #2563eb, #0f52e8)',
+                                color: '#ffffff',
+                                textDecoration: 'none',
+                                fontSize: '14px',
+                                fontWeight: 600,
+                                boxShadow: '0 4px 12px rgba(37, 99, 235, 0.28)',
+                            }}
+                        >
+                            <LuUserPlus size={16} strokeWidth={1.9} />
+                            <span>Sign Up</span>
+                        </NavLink>
+                    </div>
+                );
+            }
             return (
-                <>
-                    <NavLink className="zt-auth zt-login" to="/login" onClick={closeSidebar}>Login</NavLink>
-                    <NavLink className="zt-auth" to="/enroll" onClick={closeSidebar}>Sign Up</NavLink>
-                </>
+                <div style={{ display: 'inline-flex', alignItems: 'center', gap: '6px' }}>
+                    <NavLink
+                        to="/login"
+                        onClick={closeSidebar}
+                        style={{
+                            display: 'inline-flex',
+                            alignItems: 'center',
+                            gap: '5px',
+                            padding: '6px 12px',
+                            borderRadius: '999px',
+                            border: '1px solid var(--bg-glass-border)',
+                            background: 'var(--bg-secondary)',
+                            color: 'var(--text-primary)',
+                            textDecoration: 'none',
+                            fontSize: '13px',
+                            fontWeight: 600,
+                            whiteSpace: 'nowrap',
+                        }}
+                    >
+                        <LuLogIn size={14} strokeWidth={1.9} />
+                        <span>Login</span>
+                    </NavLink>
+                    <NavLink
+                        to="/enroll"
+                        onClick={closeSidebar}
+                        style={{
+                            display: 'inline-flex',
+                            alignItems: 'center',
+                            gap: '5px',
+                            padding: '6px 14px',
+                            borderRadius: '999px',
+                            border: 'none',
+                            background: 'linear-gradient(135deg, #2563eb, #0f52e8)',
+                            color: '#ffffff',
+                            textDecoration: 'none',
+                            fontSize: '13px',
+                            fontWeight: 600,
+                            whiteSpace: 'nowrap',
+                            boxShadow: '0 3px 10px rgba(37, 99, 235, 0.26)',
+                        }}
+                    >
+                        <LuUserPlus size={14} strokeWidth={1.9} />
+                        <span>Sign Up</span>
+                    </NavLink>
+                </div>
             );
         }
 
@@ -261,7 +353,32 @@ export default function Navbar() {
                 </div>
 
                 {/* Mobile Menu Button */}
-                <div className="navbar-mobile">
+                <div className="navbar-mobile" style={{ alignItems: 'center', gap: '8px' }}>
+                    <button
+                        type="button"
+                        onClick={() => setScannerOpen(true)}
+                        title="Scan PC QR Code"
+                        aria-label="Scan PC QR Code"
+                        style={{
+                            height: '38px',
+                            padding: student ? '0 11px' : '0 10px',
+                            borderRadius: '10px',
+                            border: '1px solid rgba(15, 82, 232, 0.22)',
+                            background: student ? 'rgba(15, 82, 232, 0.1)' : 'var(--bg-input)',
+                            color: student ? '#0f52e8' : 'var(--text-primary)',
+                            display: 'inline-flex',
+                            alignItems: 'center',
+                            justifyContent: 'center',
+                            gap: '5px',
+                            fontSize: '12.5px',
+                            fontWeight: 600,
+                            cursor: 'pointer',
+                            whiteSpace: 'nowrap',
+                        }}
+                    >
+                        <LuQrCode size={17} strokeWidth={2} />
+                        <span>Scan</span>
+                    </button>
                     <button type="button" onClick={toggleTheme} className="theme-toggle" aria-label={isDark ? 'Switch to light mode' : 'Switch to dark mode'}>
                         {isDark ? <LuSun size={17} strokeWidth={1.8} /> : <LuMoon size={17} strokeWidth={1.8} />}
                     </button>
@@ -345,6 +462,12 @@ export default function Navbar() {
                     )}
                 </div>
             </div>
+            <QrScannerModal
+                open={scannerOpen}
+                onClose={() => setScannerOpen(false)}
+                student={student}
+                deviceToken={deviceToken}
+            />
         </>
     );
 }
