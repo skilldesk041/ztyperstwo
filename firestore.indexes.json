@@ -16,6 +16,42 @@
         { "fieldPath": "visibility", "order": "ASCENDING" },
         { "fieldPath": "eventDate", "order": "ASCENDING" }
       ]
+    },
+    {
+      "collectionGroup": "smartGroups",
+      "queryScope": "COLLECTION",
+      "fields": [
+        { "fieldPath": "instituteId", "order": "ASCENDING" },
+        { "fieldPath": "trackKey", "order": "ASCENDING" },
+        { "fieldPath": "order", "order": "ASCENDING" }
+      ]
+    },
+    {
+      "collectionGroup": "groupMemberships",
+      "queryScope": "COLLECTION",
+      "fields": [
+        { "fieldPath": "instituteId", "order": "ASCENDING" },
+        { "fieldPath": "groupId", "order": "ASCENDING" },
+        { "fieldPath": "skillScore", "order": "DESCENDING" }
+      ]
+    },
+    {
+      "collectionGroup": "groupMovementHistory",
+      "queryScope": "COLLECTION",
+      "fields": [
+        { "fieldPath": "instituteId", "order": "ASCENDING" },
+        { "fieldPath": "trackKey", "order": "ASCENDING" },
+        { "fieldPath": "timestamp", "order": "DESCENDING" }
+      ]
+    },
+    {
+      "collectionGroup": "performanceProfiles",
+      "queryScope": "COLLECTION",
+      "fields": [
+        { "fieldPath": "instituteId", "order": "ASCENDING" },
+        { "fieldPath": "trackKey", "order": "ASCENDING" },
+        { "fieldPath": "skillScore", "order": "DESCENDING" }
+      ]
     }
   ],
   "fieldOverrides": []

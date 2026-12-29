@@ -168,5 +168,32 @@ service cloud.firestore {
         request.resource.data.diff(resource.data).affectedKeys().hasOnly(['eventEnrollmentId']);
       allow read, write: if staff() && group in ['settings','payments'];
     }
+
+    // Smart Competitor Groups & Dynamic Matchmaking (Spark plan rules)
+    match /smartGroups/{groupId} {
+      allow read: if staff() || request.auth != null;
+      allow write: if staff();
+    }
+    match /performanceProfiles/{profileId} {
+      allow read: if staff() || (request.auth != null && ownsSession(resource.data.studentId));
+      allow write: if staff();
+    }
+    match /groupMemberships/{membershipId} {
+      allow read: if staff() || (request.auth != null && ownsSession(resource.data.studentId));
+      allow write: if staff();
+    }
+    match /competitorMatches/{matchId} {
+      allow read: if staff() || request.auth != null;
+      allow write: if staff();
+    }
+    match /groupMovementHistory/{historyId} {
+      allow read: if staff() || (request.auth != null && ownsSession(resource.data.studentId));
+      allow create: if staff();
+      allow update, delete: if false;
+    }
+    match /matchmakingSettings/{instituteId} {
+      allow read: if staff() || request.auth != null;
+      allow write: if staff();
+    }
   }
 }

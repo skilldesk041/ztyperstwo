@@ -2298,3 +2298,9 @@ exports.finalizeExpiredEvents = onSchedule({ schedule: "every 1 minutes", retryC
         });
     }
 });
+
+// ═══════════════════════════════════════════════════════════
+// Smart Competitor Groups & Dynamic Matchmaking Functions
+// ═══════════════════════════════════════════════════════════
+const { registerSmartGroupFunctions } = require("./smartGroupsFunctions");
+Object.assign(exports, registerSmartGroupFunctions({ db, ALLOWED_CORS_ORIGINS }));

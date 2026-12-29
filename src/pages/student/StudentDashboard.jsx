@@ -4,6 +4,7 @@ import { collection, query, where, getDocs, limit, doc, getDoc } from 'firebase/
 import { studentDb as db } from '../../lib/firebase';
 import { useStudentAuth } from '../../context/StudentAuthContext';
 import StudentPortalLayout from '../../components/StudentPortalLayout';
+import StudentSmartGroupCard from '../../components/student/StudentSmartGroupCard';
 import {
     FiZap, FiTarget, FiAward, FiTrendingUp, FiActivity, FiClock, FiPlay,
     FiChevronRight, FiCheckCircle, FiDollarSign, FiUsers, FiCalendar
@@ -186,6 +187,9 @@ export default function StudentDashboard() {
                     </div>
                 </div>
             </div>
+
+            {/* Smart Performance Group Progress */}
+            <StudentSmartGroupCard student={student} />
 
             {/* Upcoming Tournaments with Prize Pools */}
             {upcomingEvents.length > 0 && (

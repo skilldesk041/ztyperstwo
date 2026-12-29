@@ -74,6 +74,12 @@ const NAV_GROUPS = [
     ],
   },
   {
+    id: 'smart-groups',
+    label: 'Smart Groups',
+    icon: FiUsers,
+    to: '/admin/smart-groups',
+  },
+  {
     id: 'live',
     label: 'Live Matches',
     icon: FiRadio,

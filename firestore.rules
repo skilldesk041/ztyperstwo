@@ -231,5 +231,45 @@ service cloud.firestore {
     match /payments/{paymentId} {
       allow read, write: if isAuthenticated();
     }
+
+    // Smart Competitor Groups & Dynamic Matchmaking
+    match /performanceProfiles/{profileId} {
+      allow read: if isSuperAdmin()
+        || (isAdmin() && resource.data.instituteId == request.auth.uid)
+        || (isAuthenticated() && request.auth.uid == 'student_' + resource.data.studentId);
+      allow write: if false; // Trusted server-side Cloud Functions only
+    }
+
+    match /smartGroups/{groupId} {
+      allow read: if isAdmin() || isAuthenticated();
+      allow write: if isSuperAdmin() || (isAdmin() && request.resource.data.instituteId == request.auth.uid);
+    }
+
+    match /groupMemberships/{membershipId} {
+      allow read: if isSuperAdmin()
+        || (isAdmin() && resource.data.instituteId == request.auth.uid)
+        || (isAuthenticated() && request.auth.uid == 'student_' + resource.data.studentId);
+      allow write: if false; // Transaction-safe server-side assignment only
+    }
+
+    match /competitorMatches/{matchId} {
+      allow read: if isSuperAdmin()
+        || (isAdmin() && resource.data.instituteId == request.auth.uid)
+        || isAuthenticated();
+      allow write: if isSuperAdmin() || (isAdmin() && request.resource.data.instituteId == request.auth.uid);
+    }
+
+    match /groupMovementHistory/{historyId} {
+      allow read: if isSuperAdmin()
+        || (isAdmin() && resource.data.instituteId == request.auth.uid)
+        || (isAuthenticated() && request.auth.uid == 'student_' + resource.data.studentId);
+      allow create: if false; // Immutable server-side audit history
+      allow update, delete: if false;
+    }
+
+    match /matchmakingSettings/{instituteId} {
+      allow read: if isSuperAdmin() || (isAdmin() && request.auth.uid == instituteId) || isAuthenticated();
+      allow write: if isSuperAdmin() || (isAdmin() && request.auth.uid == instituteId);
+    }
   }
 }
