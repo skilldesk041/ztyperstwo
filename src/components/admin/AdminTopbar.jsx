@@ -15,25 +15,18 @@ import {
   FiLogOut,
   FiMenu,
   FiMoon,
-  FiPlay,
   FiRadio,
   FiSearch,
   FiShield,
   FiSun,
-  FiType,
   FiUser,
   FiUsers,
 } from 'react-icons/fi';
 
 const TOP_NAV_LINKS = [
   { to: '/', label: 'Home', icon: FiHome, end: true },
-  { to: '/practice', label: 'Practice', icon: FiType },
-  { to: '/playground', label: 'Playground', icon: FiPlay },
   { to: '/live', label: 'Live', icon: FiRadio, isLive: true },
-  { to: '/leaderboard', label: 'Rankings', icon: FiAward },
   { to: '/compare', label: 'Compare', icon: FiBarChart2 },
-  { to: '/winners', label: 'Winners', icon: FiAward },
-  { to: '/events', label: 'Events', icon: FiCalendar },
 ];
 
 export default function AdminTopbar({

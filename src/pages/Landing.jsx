@@ -47,7 +47,6 @@ import { usePWA } from '../hooks/usePWA';
 import { trackHome } from '../lib/homeContent';
 import { toEpochMilliseconds, resolveDeadlineMs } from '../lib/serverTimer';
 import useHome from '../hooks/useHome';
-import QuickTest from './QuickTest';
 
 import '../styles/landing.css';
 
@@ -236,7 +235,6 @@ export function HomeView({
         })}
       </div>
     ),
-    test: <QuickTest guest={guest} />,
     features: (
       <>
         {heading(
@@ -763,7 +761,7 @@ export function HomeView({
           </div>
         </div>
         <div className="zt-wrap zt-sections">
-          {c.sections.filter((k) => k !== 'faq').map((k) =>
+          {c.sections.filter((k) => k !== 'faq' && k !== 'test').map((k) =>
             sections[k] &&
             (!c.visibility[k] ||
               c.visibility[k] === (guest ? 'guest' : 'member')) ? (
