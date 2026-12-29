@@ -22,17 +22,19 @@
   color: inherit;
 }
 .zt :is(h1, h2, h3) {
-  font-family: Outfit, system-ui, sans-serif;
+  font-family: Inter, system-ui, -apple-system, sans-serif;
   font-weight: 600;
-  line-height: 1.18;
-  letter-spacing: -0.025em;
+  line-height: 1.24;
+  letter-spacing: -0.015em;
 }
 .zt h2 {
-  font-size: clamp(24px, 2.4vw, 34px);
-  margin-bottom: 6px;
+  font-size: clamp(22px, 2.1vw, 29px);
+  font-weight: 600;
+  margin-bottom: 8px;
 }
 .zt h3 {
-  font-size: 18px;
+  font-size: 16px;
+  font-weight: 600;
 }
 .zt p {
   margin: 7px 0;
@@ -368,21 +370,42 @@
 }
 .zt-steps a {
   position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
 }
-.zt-steps svg {
+.zt-steps .zt-step-icon {
+  width: 68px;
+  height: 68px;
+  border-radius: 50%;
   background: var(--paper);
   border: 1px solid var(--line);
-  border-radius: 50%;
-  padding: 16px;
-  box-sizing: content-box;
+  box-shadow: 0 6px 18px #173f9414;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 12px;
+  overflow: visible;
+}
+.zt-steps .zt-step-icon svg,
+.zt-steps svg {
+  background: transparent;
+  border: none;
+  border-radius: 0;
+  padding: 0;
+  width: 26px;
+  height: 26px;
+  font-size: 26px;
+  box-sizing: border-box;
+  display: block;
 }
 .zt-steps a:not(:last-child):after {
   content: '⤏';
   position: absolute;
-  top: 8px;
+  top: 14px;
   right: -20px;
   color: #7393c5;
-  font-size: 32px;
+  font-size: 28px;
 }
 .zt :is(#progress, #rankings) {
   flex: 1 1 410px;
@@ -402,7 +425,8 @@
   border-radius: 6px;
   width: 10%;
   color: white;
-  font-weight: bold;
+  font-weight: 600;
+  font-size: 13px;
 }
 .zt details {
   text-align: left;

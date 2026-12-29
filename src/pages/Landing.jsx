@@ -326,7 +326,7 @@ export function HomeView({
         <div className="zt-steps">
           {steps.map(([Icon, title, body, to], i) => (
             <Link key={title} to={i ? to : dashboard}>
-              {createElement(Icon)}
+              <span className="zt-step-icon">{createElement(Icon)}</span>
               <h3>
                 {i + 1}. {i || guest ? title : 'Open Dashboard'}
               </h3>
@@ -497,7 +497,7 @@ export function HomeView({
                   ['Practice', '/practice'],
                   ['Live Competitions', '/live'],
                   ['Reports', '#progress'],
-                  ['Certificates', '#faq'],
+                  ['Certificates', '/winners'],
                   ...(!isInstalled ? [['Install App', '#app']] : []),
                 ].map(([t, url]) => (
                   <Go key={t} to={destination(url)}>
@@ -525,7 +525,7 @@ export function HomeView({
           </div>
         </div>
         <div className="zt-wrap zt-sections">
-          {c.sections.map((k) =>
+          {c.sections.filter((k) => k !== 'faq').map((k) =>
             sections[k] &&
             (!c.visibility[k] ||
               c.visibility[k] === (guest ? 'guest' : 'member')) ? (
