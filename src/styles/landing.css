@@ -604,7 +604,7 @@ body:has(.zt #live) .navbar a[href='/live']:after {
     text-align: center;
   }
   .zt-copy {
-    padding: 24px 0 0;
+    padding: 40px 0 6px;
   }
   .zt-copy p {
     margin-inline: auto;
@@ -621,14 +621,21 @@ body:has(.zt #live) .navbar a[href='/live']:after {
     display: none;
   }
   .zt-copy .zt-row {
+    flex-direction: column;
+    align-items: stretch;
     justify-content: center;
-    margin: 16px 0 8px;
-    gap: 8px;
+    width: 100%;
+    max-width: 320px;
+    margin: 20px auto 14px;
+    gap: 10px;
   }
   .zt-copy .zt-btn {
-    font-size: 13px;
-    padding: 10px;
-    gap: 6px;
+    width: 100%;
+    min-height: 46px;
+    font-size: 14.5px;
+    padding: 12px 18px;
+    gap: 8px;
+    justify-content: center;
   }
   .zt-stats > div {
     flex-basis: 50%;
