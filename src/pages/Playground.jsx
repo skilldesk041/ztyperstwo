@@ -138,6 +138,9 @@ export default function Playground() {
     const [qrState, setQrState] = useState('loading'); // 'loading' | 'ready' | 'expired' | 'error'
     const [qrError, setQrError] = useState('');
     const [qrRefreshTick, setQrRefreshTick] = useState(0);
+    const [qrModalOpen, setQrModalOpen] = useState(false);
+    const [qrExpiresAt, setQrExpiresAt] = useState(0);
+    const [qrSecondsLeft, setQrSecondsLeft] = useState(120);
     const [qrApproveStatus, setQrApproveStatus] = useState(null); // null | { state: 'approving'|'approved'|'transferred'|'error', message: string }
     const qrApprovedAtRef = useRef(0);
     const qrAttemptedKeyRef = useRef('');
@@ -399,9 +402,9 @@ export default function Playground() {
         }
     }, [pendingQr, student, deviceToken, approveQrChallenge]);
 
-    // ---------- QR-to-PC Login: Desktop QR Generator & Poller ----------
+    // ---------- QR-to-PC Login: Desktop QR Generator & Poller (runs ONLY when popup is open!) ----------
     useEffect(() => {
-        if (student || pendingQr) return undefined;
+        if (!qrModalOpen || student || pendingQr) return undefined;
         let disposed = false;
         let pollTimer = null;
         let activeChallenge = null;
@@ -510,12 +513,14 @@ export default function Playground() {
                 }
                 activeChallenge = { challengeId: data.challengeId, pollSecret: data.pollSecret };
                 expiresAtMs = Number(data.expiresAt) || (Date.now() + 120000);
+                setQrExpiresAt(expiresAtMs);
+                setQrSecondsLeft(Math.max(0, Math.ceil((expiresAtMs - Date.now()) / 1000)));
                 // On localhost, point the scanned QR to production so a real phone camera can open & approve it.
                 const isLocal = /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/i.test(window.location.origin);
                 const qrOrigin = isLocal ? 'https://ztyperstwo.vercel.app' : window.location.origin;
                 const qrUrl = `${qrOrigin}/playground?qr=${data.challengeId}.${data.qrSecret}`;
                 const dataUrl = await QRCode.toDataURL(qrUrl, {
-                    width: 240,
+                    width: 360,
                     margin: 1,
                     errorCorrectionLevel: 'M',
                     color: { dark: '#0b1528', light: '#ffffff' },
@@ -550,7 +555,28 @@ export default function Playground() {
                 }).catch(() => {});
             }
         };
-    }, [student, pendingQr, qrRefreshTick]);
+    }, [qrModalOpen, student, pendingQr, qrRefreshTick]);
+
+    // Live expiry countdown inside the QR Login popup + Escape key close
+    useEffect(() => {
+        if (!qrModalOpen) return undefined;
+        const onKey = (e) => {
+            if (e.key === 'Escape') setQrModalOpen(false);
+        };
+        document.addEventListener('keydown', onKey);
+        if (!qrExpiresAt || qrState !== 'ready') {
+            return () => document.removeEventListener('keydown', onKey);
+        }
+        const timer = setInterval(() => {
+            const rem = Math.max(0, Math.ceil((qrExpiresAt - Date.now()) / 1000));
+            setQrSecondsLeft(rem);
+            if (rem <= 0) setQrState('expired');
+        }, 500);
+        return () => {
+            clearInterval(timer);
+            document.removeEventListener('keydown', onKey);
+        };
+    }, [qrModalOpen, qrExpiresAt, qrState]);
 
     // Logout — flush live progress & clean up only auth session (never delete live competition progress)
     const handleLogout = async (cleanDbSession = true) => {
@@ -1680,46 +1706,31 @@ export default function Playground() {
                             <span>OR</span>
                         </div>
 
-                        <div className="pg-qr-card">
+                        <button
+                            type="button"
+                            className="pg-qr-card pg-qr-trigger"
+                            onClick={() => {
+                                setQrState('loading');
+                                setQrError('');
+                                setQrModalOpen(true);
+                            }}
+                        >
                             <div className="pg-qr-lead-icon">
                                 <FiSmartphone size={26} />
                             </div>
                             <div className="pg-qr-copy">
                                 <strong>Login with QR</strong>
-                                <span>
-                                    {qrState === 'expired'
-                                        ? 'QR expired. Refresh to scan again.'
-                                        : qrState === 'error'
-                                            ? (qrError || 'QR unavailable right now.')
-                                            : 'Scan from your logged-in phone to login PC'}
-                                </span>
+                                <span>Click to open QR code &amp; scan from your phone</span>
                             </div>
-                            <div className="pg-qr-frame">
+                            <div className="pg-qr-frame" aria-hidden="true">
                                 <span className="pg-qr-corner pg-qr-tl" />
                                 <span className="pg-qr-corner pg-qr-tr" />
                                 <span className="pg-qr-corner pg-qr-bl" />
                                 <span className="pg-qr-corner pg-qr-br" />
-                                {qrState === 'ready' && qrDataUrl ? (
-                                    <>
-                                        <img src={qrDataUrl} alt="Scan to login on PC" />
-                                        <span className="pg-qr-center-z" aria-hidden="true">Z</span>
-                                    </>
-                                ) : qrState === 'expired' || qrState === 'error' ? (
-                                    <button
-                                        type="button"
-                                        className="pg-qr-refresh"
-                                        onClick={() => setQrRefreshTick((n) => n + 1)}
-                                        aria-label="Refresh QR code"
-                                        title="Refresh QR code"
-                                    >
-                                        <FiRefreshCw size={18} />
-                                        <span>Retry</span>
-                                    </button>
-                                ) : (
-                                    <div className="pg-qr-spinner" aria-label="Generating QR code" />
-                                )}
+                                <img src="/download-qr.svg" alt="" />
+                                <span className="pg-qr-center-z">Z</span>
                             </div>
-                        </div>
+                        </button>
 
                         <div className="pg-card-footer">
                             New here?
@@ -1740,6 +1751,97 @@ export default function Playground() {
                         ))}
                     </div>
                 </div>
+
+                {/* QR LOGIN POPUP MODAL */}
+                {qrModalOpen && (
+                    <div
+                        className="pg-qr-modal-backdrop"
+                        role="dialog"
+                        aria-modal="true"
+                        aria-label="Login with QR Code"
+                        onClick={(e) => {
+                            if (e.target === e.currentTarget) setQrModalOpen(false);
+                        }}
+                    >
+                        <div className="pg-qr-modal">
+                            <div className="pg-qr-modal-head">
+                                <div className="pg-qr-modal-brand">
+                                    <span className="pg-brand-mark is-sm" aria-hidden="true">Z</span>
+                                    <div>
+                                        <h3>Login with QR Code</h3>
+                                        <p>Instant sign-in from your logged-in phone</p>
+                                    </div>
+                                </div>
+                                <button
+                                    type="button"
+                                    className="pg-qr-modal-close"
+                                    aria-label="Close QR popup"
+                                    onClick={() => setQrModalOpen(false)}
+                                >
+                                    <FiX size={18} />
+                                </button>
+                            </div>
+
+                            <div className="pg-qr-modal-stage">
+                                <div className="pg-qr-frame-lg">
+                                    <span className="pg-qr-corner pg-qr-tl" />
+                                    <span className="pg-qr-corner pg-qr-tr" />
+                                    <span className="pg-qr-corner pg-qr-bl" />
+                                    <span className="pg-qr-corner pg-qr-br" />
+                                    {qrState === 'ready' && qrDataUrl ? (
+                                        <>
+                                            <img src={qrDataUrl} alt="Scan this QR code from your logged-in phone" />
+                                            <span className="pg-qr-center-z is-lg" aria-hidden="true">Z</span>
+                                        </>
+                                    ) : qrState === 'expired' || qrState === 'error' ? (
+                                        <div className="pg-qr-expired-box">
+                                            <p>{qrState === 'expired' ? 'QR Code Expired' : (qrError || 'QR unavailable')}</p>
+                                            <button
+                                                type="button"
+                                                className="pg-submit is-compact"
+                                                onClick={() => setQrRefreshTick((n) => n + 1)}
+                                            >
+                                                <FiRefreshCw size={15} /> Refresh QR
+                                            </button>
+                                        </div>
+                                    ) : (
+                                        <div className="pg-qr-loading-box">
+                                            <div className="pg-qr-spinner is-lg" />
+                                            <span>Generating secure QR...</span>
+                                        </div>
+                                    )}
+                                </div>
+
+                                {qrState === 'ready' && (
+                                    <div className="pg-qr-status-row">
+                                        <span className="pg-qr-wait-pill">
+                                            <span className="pg-qr-wait-dot" />
+                                            Waiting for scan...
+                                        </span>
+                                        <span className="pg-qr-timer">
+                                            Expires in {String(Math.floor(qrSecondsLeft / 60)).padStart(2, '0')}:{String(qrSecondsLeft % 60).padStart(2, '0')}
+                                        </span>
+                                    </div>
+                                )}
+                            </div>
+
+                            <div className="pg-qr-steps">
+                                <div>
+                                    <span>1</span>
+                                    <p>Open <strong>Z Typers</strong> on your phone while logged in with your Student ID.</p>
+                                </div>
+                                <div>
+                                    <span>2</span>
+                                    <p>Tap the <strong>Scan</strong> button in the top navbar (or open your phone camera).</p>
+                                </div>
+                                <div>
+                                    <span>3</span>
+                                    <p>Scan this QR code — your PC will <strong>log in automatically</strong>.</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                )}
             </div>
         );
     }
