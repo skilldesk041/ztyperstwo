@@ -853,6 +853,8 @@ export default function Playground() {
                             const alreadyDone = Boolean(best.finished) || rebuilt.charIndex >= para.length || remNow <= 0;
                             if (best.finished) {
                                 hasSubmittedFinishRef.current = settings.startedAt;
+        // Stop any queued in-progress snapshot from racing the final finished:true write.
+        broadcasterRef.current?.cancelPending();
                             }
                             setCountdown(null);
                             setTimeLeft(alreadyDone ? 0 : remNow);
@@ -946,7 +948,7 @@ export default function Playground() {
     }, [finished]);
 
     const keystrokeLogRef = useRef([]);
-    const checkpointError = useArenaCheckpoint(functions, Boolean(typingActive && clockReady && settings?.roundStartedAt && student?.id && deviceToken),
+    const checkpointError = useArenaCheckpoint(functions, Boolean(usePlaygroundFunctions && typingActive && clockReady && settings?.roundStartedAt && student?.id && deviceToken),
         { studentId: student?.id, deviceToken, roundStartedAt: settings?.roundStartedAt }, keystrokeLogRef);
     useEffect(() => {
         if (checkpointError) console.error("Checkpoint rejected:", checkpointError);
@@ -998,8 +1000,8 @@ export default function Playground() {
             const st = liveStatsRef.current;
             const nowMs = serverNow();
             if (nowMs < startedAtMs) return;
-            const sStart = st.studentStartTime || st.startTime || startedAtMs;
-            const elapsed = Math.max(0.5, (nowMs - sStart) / 1000);
+            // Anchor competition WPM to the shared round start so it always matches Firestore Spark rules.
+            const elapsed = Math.max(0.5, (nowMs - startedAtMs) / 1000);
             const liveWpm = st.totalTyped > 0 ? calculateWPM(st.correctChars, elapsed) : 0;
             const liveAcc = st.totalTyped > 0 ? calculateAccuracy(st.correctChars, st.totalTyped) : 100;
             const liveScore = calculateFinalScore(liveWpm, liveAcc);
@@ -1111,10 +1113,8 @@ export default function Playground() {
         window.addEventListener('pagehide', onPageHide);
         document.addEventListener('visibilitychange', onVisibility);
 
-        // Only send immediate snapshot once restoration is done & student has typed OR is genuinely entering live round
-        if (typedTextRef.current.length > 0 || liveStatsRef.current.totalTyped > 0) {
-            sendTelemetry(false);
-        }
+        // Send initial presence snapshot immediately so the student shows up on /live right away.
+        sendTelemetry(true);
         const interval = setInterval(() => sendTelemetry(false), 700);
         return () => {
             clearInterval(interval);
@@ -1136,7 +1136,10 @@ export default function Playground() {
         if (!finished || !student || !settings?.startedAt) return;
         if (hasSubmittedFinishRef.current === settings.startedAt) return;
         hasSubmittedFinishRef.current = settings.startedAt;
-        const sStart = studentStartTime || startTime || toEpochMilliseconds(settings.startedAt) || (Date.now() - 60000);
+        // Stop any queued in-progress snapshot from racing the final finished:true write.
+        broadcasterRef.current?.cancelPending();
+        const startedAtMs = toEpochMilliseconds(settings.startedAt);
+        const sStart = Number.isFinite(startedAtMs) ? startedAtMs : (studentStartTime || startTime || (Date.now() - 60000));
         const elapsed = Math.min(Number(settings?.duration) || 60, Math.max(1, (serverNow() - sStart) / 1000));
         const localWpm = totalTyped > 0 ? calculateWPM(correctChars, elapsed) : 0;
         const localAcc = totalTyped > 0 ? calculateAccuracy(correctChars, totalTyped) : 100;

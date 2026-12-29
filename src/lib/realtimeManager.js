@@ -8,15 +8,19 @@ import { doc, setDoc, serverTimestamp } from 'firebase/firestore';
 import { studentDb as db } from './firebase';
 
 export class RealtimeTelemetryBroadcaster {
-    constructor(studentId, throttleIntervalMs = 500) {
+    constructor(studentId, throttleIntervalMs = 5000, minWriteIntervalMs = 3500) {
         this.studentId = studentId;
         this.throttleIntervalMs = throttleIntervalMs;
+        this.minWriteIntervalMs = minWriteIntervalMs;
         this.generation = 0;
         this.inFlight = false;
         this.failures = 0;
+        this.permDeniedCount = 0;
+        this.lastRoundStartedAt = null;
         this.lastWriteTime = 0;
         this.pendingPayload = null;
         this.timer = null;
+        this.blocked = false;
         this.isOnline = typeof navigator !== 'undefined' ? navigator.onLine : true;
 
         if (typeof window !== 'undefined') {
@@ -43,6 +47,14 @@ export class RealtimeTelemetryBroadcaster {
      * Queues telemetry and flushes adaptively to Firestore
      */
     queue(payload, forceImmediate = false) {
+        const roundKey = payload?.roundStartedAt ?? null;
+        if (roundKey && roundKey !== this.lastRoundStartedAt) {
+            // New round: always clear any previous round error state.
+            this.lastRoundStartedAt = roundKey;
+            this.blocked = false;
+            this.failures = 0;
+            this.permDeniedCount = 0;
+        }
         if (this.blocked) return;
         this.pendingPayload = {
             ...payload,
@@ -52,28 +64,46 @@ export class RealtimeTelemetryBroadcaster {
         if (this.inFlight || !this.isOnline || this.failures) return;
         const now = Date.now();
         const timeSinceLast = now - this.lastWriteTime;
+        const requiredGap = forceImmediate ? this.minWriteIntervalMs : this.throttleIntervalMs;
 
-        if (forceImmediate || timeSinceLast >= this.throttleIntervalMs) {
-            this.flush();
+        if (timeSinceLast >= requiredGap) {
+            this.flush(forceImmediate);
         } else if (!this.timer) {
             this.timer = setTimeout(() => {
                 this.timer = null;
                 this.flush();
-            }, this.throttleIntervalMs - timeSinceLast);
+            }, requiredGap - timeSinceLast);
         }
     }
 
     /**
-     * Flushes pending payload to Firestore
+     * Flushes pending payload to Firestore while respecting server write cooldown
      */
-    async flush() {
-        if (this.inFlight || !this.pendingPayload || !this.studentId || !this.isOnline) return;
+    async flush(forceImmediate = false) {
+        if (this.inFlight || !this.pendingPayload || !this.studentId || !this.isOnline || this.blocked) return;
+
+        const now = Date.now();
+        const minGap = this.lastWriteTime > 0 ? this.minWriteIntervalMs - (now - this.lastWriteTime) : 0;
+        if (minGap > 0) {
+            if (!forceImmediate && !this.timer) {
+                this.timer = setTimeout(() => {
+                    this.timer = null;
+                    this.flush();
+                }, minGap);
+            } else if (forceImmediate && !this.timer) {
+                // Never fire inside Firestore's minimum update cooldown or it returns permission-denied.
+                this.timer = setTimeout(() => {
+                    this.timer = null;
+                    this.flush();
+                }, minGap);
+            }
+            return;
+        }
 
         const generation = this.generation;
         this.inFlight = true;
         const payloadToSend = this.pendingPayload;
         this.pendingPayload = null;
-        this.lastWriteTime = Date.now();
 
         if (this.timer) {
             clearTimeout(this.timer);
@@ -82,27 +112,41 @@ export class RealtimeTelemetryBroadcaster {
 
         try {
             await setDoc(doc(db, 'playground_participants', this.studentId), payloadToSend, { merge: true });
-            if (generation === this.generation) this.failures = 0;
+            if (generation === this.generation) {
+                this.lastWriteTime = Date.now();
+                this.failures = 0;
+                this.permDeniedCount = 0;
+            }
         } catch (err) {
             if (generation !== this.generation) return;
-            if (!['unavailable', 'deadline-exceeded', 'aborted'].includes(err.code) || this.failures >= 3) {
-                this.blocked = true;
-                this.pendingPayload = null;
-                console.warn('Live updates paused:', err.code);
-                return;
+            const retryable = ['unavailable', 'deadline-exceeded', 'aborted', 'resource-exhausted'].includes(err.code);
+            if (!retryable) {
+                this.permDeniedCount++;
+                this.lastWriteTime = Date.now();
+                console.warn('Live telemetry write rejected:', err.code, err.message);
+                if (this.permDeniedCount >= 3) {
+                    this.blocked = true;
+                    this.pendingPayload = null;
+                    return;
+                }
+                this.failures++;
+                this.pendingPayload ??= payloadToSend;
+            } else {
+                // Keep retrying transient network/Firestore errors with capped exponential backoff.
+                this.failures++;
+                this.pendingPayload ??= payloadToSend;
+                console.warn('Live telemetry temporary error, retrying:', err.code);
             }
-            this.failures++;
-            this.pendingPayload ??= payloadToSend;
         } finally {
             this.inFlight = false;
-            if (this.pendingPayload && this.isOnline) {
-                const delay = this.failures
-                    ? 2000 * 2 ** (this.failures - 1) + Math.random() * 1000
+            if (this.pendingPayload && this.isOnline && !this.blocked) {
+                const backoff = this.failures
+                    ? Math.min(30000, 2000 * (2 ** Math.min(this.failures - 1, 4))) + Math.random() * 500
                     : Math.max(0, this.lastWriteTime + this.throttleIntervalMs - Date.now());
                 this.timer = setTimeout(() => {
                     this.timer = null;
                     this.flush();
-                }, delay);
+                }, backoff);
             }
         }
     }
@@ -111,6 +155,7 @@ export class RealtimeTelemetryBroadcaster {
         this.generation++;
         this.blocked = false;
         this.failures = 0;
+        this.permDeniedCount = 0;
         this.pendingPayload = null;
         clearTimeout(this.timer);
         this.timer = null;

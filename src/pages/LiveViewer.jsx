@@ -233,10 +233,13 @@ function Arena({ compId, retry }) {
       ),
     [compId],
   );
+  const duration = s?.duration;
+  const statusValue = s?.status;
+  const hasSettings = Boolean(s);
   useEffect(() => {
-    if (!s || final) return;
+    if (!hasSettings || final) return;
     // Do not show premature participants before the competition has officially started.
-    if (!compId && (!round || s.status === "waiting" || s.status === "countdown")) {
+    if (!compId && (!round || statusValue === "waiting" || statusValue === "countdown")) {
       return;
     }
     const source = compId
@@ -270,7 +273,7 @@ function Arena({ compId, retry }) {
                 ready &&
                 !snap.metadata.fromCache &&
                 elapsed >= 0 &&
-                elapsed <= s.duration &&
+                elapsed <= duration &&
                 changed;
               const movements = old?.movements || [];
               return {
@@ -287,7 +290,7 @@ function Arena({ compId, retry }) {
       },
       (e) => fail(e.code),
     );
-  }, [compId, round, s, final, serverNow, started, ready]);
+  }, [compId, round, hasSettings, statusValue, duration, final, serverNow, started, ready]);
   useEffect(() => {
     if (ended && historyKey)
       return onSnapshot(

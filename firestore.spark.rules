@@ -35,7 +35,7 @@ service cloud.firestore {
       function validSample() {
         let p = request.resource.data;
         let round = get(/databases/$(database)/documents/settings/playground).data;
-        let elapsed = (request.time - round.startDeadlineAt).seconds() - 2;
+        let elapsed = (request.time - round.startDeadlineAt).seconds() - 5;
         let selected = round.get('selectedStudentIds', []);
         return request.auth != null && ownsSession(id) &&
           p.keys().hasOnly(['name','studentId','instituteId','wpm','accuracy','score','mistakes',
@@ -69,11 +69,20 @@ service cloud.firestore {
         return resource.data.get('roundStartedAt', '') != request.resource.data.roundStartedAt ||
           (!resource.data.get('finished', false) && !resource.data.get('serverVerified', false) &&
             (request.resource.data.finished ||
-              request.time >= resource.data.updatedAt + duration.value(3, 's')));
+              request.time >= resource.data.updatedAt + duration.value(2, 's')));
       }
       allow read: if true;
       allow create: if staff() || validSample();
       allow update: if staff() || (validSample() && canAdvance());
+      allow delete: if staff();
+    }
+
+    match /playground_join_requests/{studentId} {
+      allow get: if staff() || (request.auth != null && ownsSession(studentId));
+      allow list: if staff();
+      allow create, update: if staff() || (request.auth != null && ownsSession(studentId) &&
+        request.resource.data.status == 'pending' &&
+        request.resource.data.studentId == studentId);
       allow delete: if staff();
     }
 
