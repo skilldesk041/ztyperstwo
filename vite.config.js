@@ -5,7 +5,7 @@ import react from '@vitejs/plugin-react'
 export default defineConfig({
   server: {
     proxy: {
-      '^/api/student-login$': {
+      '^/api/(student-login|qr-login)$': {
         target: 'https://ztyperstwo.vercel.app',
         changeOrigin: true,
       },
