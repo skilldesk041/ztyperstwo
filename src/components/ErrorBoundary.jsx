@@ -1,5 +1,17 @@
 import { Component } from 'react';
 
+const CHUNK_RELOAD_KEY = 'ztypers_chunk_reload_at';
+
+function isChunkLoadError(error) {
+  const msg = String(error?.message || error || '');
+  return (
+    error?.name === 'ChunkLoadError' ||
+    msg.includes('Failed to fetch dynamically imported module') ||
+    msg.includes('Importing a module script failed') ||
+    msg.includes('Loading chunk')
+  );
+}
+
 export default class ErrorBoundary extends Component {
   constructor(props) {
     super(props);
@@ -15,6 +27,17 @@ export default class ErrorBoundary extends Component {
 
   componentDidCatch(error, info) {
     console.error('Z Typers ErrorBoundary caught:', error, info?.componentStack);
+    if (isChunkLoadError(error)) {
+      try {
+        const last = Number(sessionStorage.getItem(CHUNK_RELOAD_KEY)) || 0;
+        if (Date.now() - last > 10_000) {
+          sessionStorage.setItem(CHUNK_RELOAD_KEY, String(Date.now()));
+          window.location.reload();
+        }
+      } catch {
+        // Ignore storage failures and fall back to manual reload button.
+      }
+    }
   }
 
   render() {

@@ -1,5 +1,5 @@
 // Z Typers Service Worker — Firebase & Live Competition Safe
-const CACHE_VERSION = 'ztypers-static-v4';
+const CACHE_VERSION = 'ztypers-static-v5';
 const PRECACHE_URLS = [
   '/offline.html',
   '/manifest.webmanifest',
@@ -89,7 +89,9 @@ self.addEventListener('fetch', (event) => {
       caches.match(request).then((cached) => {
         if (cached) return cached;
         return fetch(request).then((resp) => {
-          if (resp && resp.status === 200) {
+          const contentType = resp?.headers?.get('content-type') || '';
+          const isValidAsset = resp && resp.status === 200 && !contentType.includes('text/html');
+          if (isValidAsset) {
             const copy = resp.clone();
             caches.open(CACHE_VERSION).then((c) => c.put(request, copy)).catch(() => {});
           }

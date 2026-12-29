@@ -41,7 +41,7 @@
     ],
     "rewrites": [
         {
-            "source": "/((?!api/|sw\\.js|manifest\\.webmanifest|offline\\.html|icons/).*)",
+            "source": "/((?!api/|assets/|sw\\.js|manifest\\.webmanifest|offline\\.html|icons/).*)",
             "destination": "/index.html"
         }
     ]
