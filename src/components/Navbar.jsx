@@ -191,29 +191,50 @@ export default function Navbar() {
                     onClick={() => setOpen(o => !o)}
                     aria-expanded={open}
                     aria-haspopup="menu"
-                    className={`nav-link ${open ? 'active' : ''}`}
-                    style={{
+                    aria-label="Account menu"
+                    title="Profile & Settings"
+                    className={inSidebar ? `nav-link ${open ? 'active' : ''}` : undefined}
+                    style={inSidebar ? {
                         border: '1px solid var(--bg-glass-border)',
                         background: open ? 'var(--bg-input)' : 'var(--bg-secondary)',
                         cursor: 'pointer',
-                        padding: '6px 12px',
+                        padding: '8px 12px',
                         borderRadius: '10px',
                         display: 'inline-flex',
                         alignItems: 'center',
-                        justifyContent: inSidebar ? 'space-between' : 'center',
+                        justifyContent: 'space-between',
                         gap: '6px',
                         fontSize: '13.5px',
                         fontWeight: 500,
                         color: 'var(--text-primary)',
                         whiteSpace: 'nowrap',
-                        width: inSidebar ? '100%' : 'auto',
+                        width: '100%',
+                    } : {
+                        width: '36px',
+                        height: '36px',
+                        borderRadius: '999px',
+                        border: '1px solid var(--bg-glass-border)',
+                        background: open ? 'var(--bg-input)' : 'var(--bg-secondary)',
+                        color: 'var(--text-primary)',
+                        display: 'inline-flex',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        cursor: 'pointer',
+                        flexShrink: 0,
+                        transition: 'background 0.15s ease, border-color 0.15s ease',
                     }}
                 >
-                    <span style={{ display: 'inline-flex', alignItems: 'center', gap: '6px' }}>
-                        <LuUser size={15} strokeWidth={1.8} />
-                        <span>Account</span>
-                    </span>
-                    <LuChevronDown size={14} style={{ transform: open ? 'rotate(180deg)' : 'none', transition: 'transform 0.18s ease' }} />
+                    {inSidebar ? (
+                        <>
+                            <span style={{ display: 'inline-flex', alignItems: 'center', gap: '6px' }}>
+                                <LuUser size={15} strokeWidth={1.8} />
+                                <span>Account</span>
+                            </span>
+                            <LuChevronDown size={14} style={{ transform: open ? 'rotate(180deg)' : 'none', transition: 'transform 0.18s ease' }} />
+                        </>
+                    ) : (
+                        <LuUser size={17} strokeWidth={1.9} />
+                    )}
                 </button>
 
                 {open && (
@@ -294,6 +315,28 @@ export default function Navbar() {
                         </NavLink>
                         {!inSidebar && (
                             <>
+                                <NavLink
+                                    to="/download"
+                                    onClick={closeMenu}
+                                    style={dropdownItemStyle}
+                                    onMouseEnter={e => { e.currentTarget.style.background = 'var(--bg-input)'; }}
+                                    onMouseLeave={e => { e.currentTarget.style.background = 'transparent'; }}
+                                >
+                                    <LuDownload size={15} strokeWidth={1.8} style={{ color: 'var(--text-secondary)' }} />
+                                    <span>Download App</span>
+                                </NavLink>
+                                <button
+                                    type="button"
+                                    onClick={() => toggleTheme()}
+                                    style={dropdownItemStyle}
+                                    onMouseEnter={e => { e.currentTarget.style.background = 'var(--bg-input)'; }}
+                                    onMouseLeave={e => { e.currentTarget.style.background = 'transparent'; }}
+                                >
+                                    {isDark
+                                        ? <LuSun size={15} strokeWidth={1.8} style={{ color: '#f59e0b' }} />
+                                        : <LuMoon size={15} strokeWidth={1.8} style={{ color: 'var(--text-secondary)' }} />}
+                                    <span>{isDark ? 'Light Mode' : 'Dark Mode'}</span>
+                                </button>
                                 <div style={{ height: '1px', background: 'var(--bg-glass-border)', margin: '4px 6px' }} />
                                 <button
                                     type="button"
@@ -370,10 +413,6 @@ export default function Navbar() {
                         </NavLink>
                     ))}
 
-                    <NavLink className={({ isActive }) => `nav-link ${isActive ? 'active' : ''}`} to="/download">
-                        <LuDownload size={15} strokeWidth={1.8} />
-                        <span className="nav-text">Download</span>
-                    </NavLink>
                     {showAdminNav && (
                         <NavLink to="/admin" className={({ isActive }) => `nav-link ${isActive ? 'active' : ''}`}>
                             <LuSettings size={15} strokeWidth={1.8} />
@@ -381,15 +420,6 @@ export default function Navbar() {
                         </NavLink>
                     )}
                     <AccountDropdown />
-                    <button type="button" onClick={toggleTheme} className="theme-toggle" title={isDark ? 'Light Mode' : 'Dark Mode'} aria-label={isDark ? 'Switch to light mode' : 'Switch to dark mode'}>
-                        {isDark ? <LuSun size={17} strokeWidth={1.8} /> : <LuMoon size={17} strokeWidth={1.8} />}
-                    </button>
-
-                    {(showAdminNav || (user && !student)) && (
-                        <button type="button" onClick={handleLogout} className="nav-link" title="Logout" aria-label="Logout" style={{ border: 'none', cursor: 'pointer' }}>
-                            <LuLogOut size={17} strokeWidth={1.8} />
-                        </button>
-                    )}
                 </div>
 
                 {/* Mobile Menu Button */}
