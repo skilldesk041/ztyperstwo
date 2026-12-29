@@ -282,8 +282,8 @@ export default function EnrollmentManager() {
   return (
     <div style={{
       minHeight: '100vh',
-      backgroundColor: '#f8fafc',
-      color: '#0f172a',
+      backgroundColor: 'var(--bg-glass)',
+      color: 'var(--text-primary)',
       fontFamily: 'Inter, system-ui, -apple-system, sans-serif',
       padding: '24px 32px',
       margin: 0,
@@ -304,15 +304,15 @@ export default function EnrollmentManager() {
           <div style={{
             width: '48px', height: '48px', borderRadius: '14px',
             background: 'linear-gradient(135deg, rgba(124, 58, 237, 0.1) 0%, rgba(79, 70, 229, 0.15) 100%)',
-            border: '1px solid #ede9fe',
+            border: '1px solid rgba(139, 92, 246, 0.35)',
             display: 'flex', alignItems: 'center', justifyContent: 'center',
-            color: '#6d28d9', fontSize: '22px' }}>
+            color: '#8b5cf6', fontSize: '22px' }}>
             
           </div>
           <div>
-            <h1 style={{ fontSize: '24px', fontWeight: 600, color: '#0f172a', margin: 0, letterSpacing: '-0.02em' }}> Enrollment Management
+            <h1 style={{ fontSize: '24px', fontWeight: 600, color: 'var(--text-primary)', margin: 0, letterSpacing: '-0.02em' }}> Enrollment Management
             </h1>
-            <p style={{ fontSize: '13px', color: '#64748b', margin: '3px 0 0 0', fontWeight: 500 }}> Manage new enrollments and registrations for typing competitions
+            <p style={{ fontSize: '13px', color: 'var(--text-muted)', margin: '3px 0 0 0', fontWeight: 500 }}> Manage new enrollments and registrations for typing competitions
             </p>
           </div>
         </div>
@@ -324,7 +324,7 @@ export default function EnrollmentManager() {
             type="button" onClick={() => handleExportCSV(false)}
             style={{
               height: '40px', padding: '0 16px', borderRadius: '12px',
-              background: '#ffffff', border: '1px solid #e2e8f0', color: '#0f172a',
+              background: 'var(--bg-card)', border: '1px solid var(--bg-glass-border)', color: 'var(--text-primary)',
               fontSize: '13px', fontWeight: 500, cursor: 'pointer',
               display: 'inline-flex', alignItems: 'center', gap: '8px' }}
           >
@@ -335,7 +335,7 @@ export default function EnrollmentManager() {
             type="button" onClick={() => setShowImportModal(true)}
             style={{
               height: '40px', padding: '0 16px', borderRadius: '12px',
-              background: '#ffffff', border: '1px solid #e2e8f0', color: '#0f172a',
+              background: 'var(--bg-card)', border: '1px solid var(--bg-glass-border)', color: 'var(--text-primary)',
               fontSize: '13px', fontWeight: 500, cursor: 'pointer',
               display: 'inline-flex', alignItems: 'center', gap: '8px' }}
           >
@@ -344,29 +344,29 @@ export default function EnrollmentManager() {
 
           <div style={{
             display: 'flex', alignItems: 'center', gap: '10px',
-            background: '#ffffff', padding: '4px 12px 4px 6px',
-            borderRadius: '9999px', border: '1px solid #e2e8f0', cursor: 'pointer' }}>
+            background: 'var(--bg-card)', padding: '4px 12px 4px 6px',
+            borderRadius: '9999px', border: '1px solid var(--bg-glass-border)', cursor: 'pointer' }}>
             <div style={{
               width: '32px', height: '32px', borderRadius: '50%',
-              background: '#e0e7ff', color: '#4338ca', fontSize: '13px', fontWeight: 600,
+              background: 'rgba(79, 70, 229, 0.16)', color: '#6366f1', fontSize: '13px', fontWeight: 600,
               display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
               
             </div>
             <div>
-              <div style={{ fontSize: '13px', fontWeight: 600, color: '#0f172a', lineHeight: 1.2 }}> Vinkal Prajapati
+              <div style={{ fontSize: '13px', fontWeight: 600, color: 'var(--text-primary)', lineHeight: 1.2 }}> Vinkal Prajapati
               </div>
-              <div style={{ fontSize: '11px', color: '#64748b', fontWeight: 600 }}> Admin
+              <div style={{ fontSize: '11px', color: 'var(--text-muted)', fontWeight: 600 }}> Admin
               </div>
             </div>
-            <FiChevronDown size={14} style={{ color: '#94a3b8' }} />
+            <FiChevronDown size={14} style={{ color: 'var(--text-muted)' }} />
           </div>
         </div>
       </div>
 
       {actionMsg && (
         <div style={{
-          padding: '12px 18px', background: '#ecfdf5', border: '1px solid #a7f3d0',
-          color: '#065f46', borderRadius: '12px', marginBottom: '20px',
+          padding: '12px 18px', background: 'rgba(16, 185, 129, 0.14)', border: '1px solid rgba(16, 185, 129, 0.35)',
+          color: '#10b981', borderRadius: '12px', marginBottom: '20px',
           fontWeight: 500, fontSize: '13px', display: 'flex', alignItems: 'center', gap: '8px' }}>
           <FiCheck /> {actionMsg}
         </div>
@@ -378,76 +378,76 @@ export default function EnrollmentManager() {
         gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))',
         gap: '16px', marginBottom: '24px' }}>
         {/* Card 1: Total Enrollments */}
-        <div style={{ background: '#ffffff', borderRadius: '18px', padding: '18px 20px', border: '1px solid #e2e8f0', display: 'flex', alignItems: 'center', gap: '14px' }}>
-          <div style={{ width: '46px', height: '46px', borderRadius: '14px', background: '#f5f3ff', color: '#7c3aed', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '20px' }}>
+        <div style={{ background: 'var(--bg-card)', borderRadius: '18px', padding: '18px 20px', border: '1px solid var(--bg-glass-border)', display: 'flex', alignItems: 'center', gap: '14px' }}>
+          <div style={{ width: '46px', height: '46px', borderRadius: '14px', background: 'rgba(124, 58, 237, 0.12)', color: '#7c3aed', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '20px' }}>
             <FiUsers />
           </div>
           <div>
-            <div style={{ fontSize: '12px', fontWeight: 600, color: '#64748b' }}>Total Enrollments</div>
-            <div style={{ fontSize: '22px', fontWeight: 600, color: '#0f172a', lineHeight: 1.2 }}>{kpiStats.totalEnrollments.toLocaleString()}</div>
+            <div style={{ fontSize: '12px', fontWeight: 600, color: 'var(--text-muted)' }}>Total Enrollments</div>
+            <div style={{ fontSize: '22px', fontWeight: 600, color: 'var(--text-primary)', lineHeight: 1.2 }}>{kpiStats.totalEnrollments.toLocaleString()}</div>
             <div style={{ display: 'flex', alignItems: 'center', gap: '6px', marginTop: '2px' }}>
-              <span style={{ fontSize: '11px', fontWeight: 600, color: '#94a3b8' }}>All Time</span>
-              <span style={{ fontSize: '10.5px', fontWeight: 600, color: '#10b981', background: '#ecfdf5', padding: '1px 5px', borderRadius: '4px' }}>↑ 12.5% vs last month</span>
+              <span style={{ fontSize: '11px', fontWeight: 600, color: 'var(--text-muted)' }}>All Time</span>
+              <span style={{ fontSize: '10.5px', fontWeight: 600, color: '#10b981', background: 'rgba(16, 185, 129, 0.14)', padding: '1px 5px', borderRadius: '4px' }}>↑ 12.5% vs last month</span>
             </div>
           </div>
         </div>
 
         {/* Card 2: New Enrollments */}
-        <div style={{ background: '#ffffff', borderRadius: '18px', padding: '18px 20px', border: '1px solid #e2e8f0', display: 'flex', alignItems: 'center', gap: '14px' }}>
-          <div style={{ width: '46px', height: '46px', borderRadius: '14px', background: '#ecfdf5', color: '#059669', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '20px' }}>
+        <div style={{ background: 'var(--bg-card)', borderRadius: '18px', padding: '18px 20px', border: '1px solid var(--bg-glass-border)', display: 'flex', alignItems: 'center', gap: '14px' }}>
+          <div style={{ width: '46px', height: '46px', borderRadius: '14px', background: 'rgba(16, 185, 129, 0.14)', color: '#059669', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '20px' }}>
             <FiFileText />
           </div>
           <div>
-            <div style={{ fontSize: '12px', fontWeight: 600, color: '#64748b' }}>New Enrollments</div>
-            <div style={{ fontSize: '22px', fontWeight: 600, color: '#0f172a', lineHeight: 1.2 }}>{kpiStats.newEnrollments}</div>
+            <div style={{ fontSize: '12px', fontWeight: 600, color: 'var(--text-muted)' }}>New Enrollments</div>
+            <div style={{ fontSize: '22px', fontWeight: 600, color: 'var(--text-primary)', lineHeight: 1.2 }}>{kpiStats.newEnrollments}</div>
             <div style={{ display: 'flex', alignItems: 'center', gap: '6px', marginTop: '2px' }}>
-              <span style={{ fontSize: '11px', fontWeight: 600, color: '#64748b' }}>This Month</span>
-              <span style={{ fontSize: '10.5px', fontWeight: 600, color: '#10b981', background: '#ecfdf5', padding: '1px 5px', borderRadius: '4px' }}>↑ 15.6% vs last month</span>
+              <span style={{ fontSize: '11px', fontWeight: 600, color: 'var(--text-muted)' }}>This Month</span>
+              <span style={{ fontSize: '10.5px', fontWeight: 600, color: '#10b981', background: 'rgba(16, 185, 129, 0.14)', padding: '1px 5px', borderRadius: '4px' }}>↑ 15.6% vs last month</span>
             </div>
           </div>
         </div>
 
         {/* Card 3: Pending Approval */}
-        <div style={{ background: '#ffffff', borderRadius: '18px', padding: '18px 20px', border: '1px solid #e2e8f0', display: 'flex', alignItems: 'center', gap: '14px' }}>
-          <div style={{ width: '46px', height: '46px', borderRadius: '14px', background: '#fffbeb', color: '#d97706', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '20px' }}>
+        <div style={{ background: 'var(--bg-card)', borderRadius: '18px', padding: '18px 20px', border: '1px solid var(--bg-glass-border)', display: 'flex', alignItems: 'center', gap: '14px' }}>
+          <div style={{ width: '46px', height: '46px', borderRadius: '14px', background: 'rgba(245, 158, 11, 0.14)', color: '#d97706', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '20px' }}>
             <FiClock />
           </div>
           <div>
-            <div style={{ fontSize: '12px', fontWeight: 600, color: '#64748b' }}>Pending Approval</div>
-            <div style={{ fontSize: '22px', fontWeight: 600, color: '#0f172a', lineHeight: 1.2 }}>{kpiStats.pendingApproval}</div>
+            <div style={{ fontSize: '12px', fontWeight: 600, color: 'var(--text-muted)' }}>Pending Approval</div>
+            <div style={{ fontSize: '22px', fontWeight: 600, color: 'var(--text-primary)', lineHeight: 1.2 }}>{kpiStats.pendingApproval}</div>
             <div style={{ display: 'flex', alignItems: 'center', gap: '6px', marginTop: '2px' }}>
-              <span style={{ fontSize: '11px', fontWeight: 600, color: '#64748b' }}>Requires Review</span>
-              <span style={{ fontSize: '10.5px', fontWeight: 600, color: '#10b981', background: '#ecfdf5', padding: '1px 5px', borderRadius: '4px' }}>↑ 9.2% vs last month</span>
+              <span style={{ fontSize: '11px', fontWeight: 600, color: 'var(--text-muted)' }}>Requires Review</span>
+              <span style={{ fontSize: '10.5px', fontWeight: 600, color: '#10b981', background: 'rgba(16, 185, 129, 0.14)', padding: '1px 5px', borderRadius: '4px' }}>↑ 9.2% vs last month</span>
             </div>
           </div>
         </div>
 
         {/* Card 4: Approved */}
-        <div style={{ background: '#ffffff', borderRadius: '18px', padding: '18px 20px', border: '1px solid #e2e8f0', display: 'flex', alignItems: 'center', gap: '14px' }}>
-          <div style={{ width: '46px', height: '46px', borderRadius: '14px', background: '#eff6ff', color: '#2563eb', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '20px' }}>
+        <div style={{ background: 'var(--bg-card)', borderRadius: '18px', padding: '18px 20px', border: '1px solid var(--bg-glass-border)', display: 'flex', alignItems: 'center', gap: '14px' }}>
+          <div style={{ width: '46px', height: '46px', borderRadius: '14px', background: 'rgba(37, 99, 235, 0.12)', color: '#2563eb', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '20px' }}>
             <FiShield />
           </div>
           <div>
-            <div style={{ fontSize: '12px', fontWeight: 600, color: '#64748b' }}>Approved</div>
-            <div style={{ fontSize: '22px', fontWeight: 600, color: '#0f172a', lineHeight: 1.2 }}>{kpiStats.approved.toLocaleString()}</div>
+            <div style={{ fontSize: '12px', fontWeight: 600, color: 'var(--text-muted)' }}>Approved</div>
+            <div style={{ fontSize: '22px', fontWeight: 600, color: 'var(--text-primary)', lineHeight: 1.2 }}>{kpiStats.approved.toLocaleString()}</div>
             <div style={{ display: 'flex', alignItems: 'center', gap: '6px', marginTop: '2px' }}>
-              <span style={{ fontSize: '11px', fontWeight: 600, color: '#64748b' }}>Active Participants</span>
-              <span style={{ fontSize: '10.5px', fontWeight: 600, color: '#10b981', background: '#ecfdf5', padding: '1px 5px', borderRadius: '4px' }}>↑ 8.7% vs last month</span>
+              <span style={{ fontSize: '11px', fontWeight: 600, color: 'var(--text-muted)' }}>Active Participants</span>
+              <span style={{ fontSize: '10.5px', fontWeight: 600, color: '#10b981', background: 'rgba(16, 185, 129, 0.14)', padding: '1px 5px', borderRadius: '4px' }}>↑ 8.7% vs last month</span>
             </div>
           </div>
         </div>
 
         {/* Card 5: Rejected / Cancelled */}
-        <div style={{ background: '#ffffff', borderRadius: '18px', padding: '18px 20px', border: '1px solid #e2e8f0', display: 'flex', alignItems: 'center', gap: '14px' }}>
-          <div style={{ width: '46px', height: '46px', borderRadius: '14px', background: '#fef2f2', color: '#ef4444', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '20px' }}>
+        <div style={{ background: 'var(--bg-card)', borderRadius: '18px', padding: '18px 20px', border: '1px solid var(--bg-glass-border)', display: 'flex', alignItems: 'center', gap: '14px' }}>
+          <div style={{ width: '46px', height: '46px', borderRadius: '14px', background: 'rgba(239, 68, 68, 0.14)', color: '#ef4444', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '20px' }}>
             <FiX />
           </div>
           <div>
-            <div style={{ fontSize: '12px', fontWeight: 600, color: '#64748b' }}>Rejected / Cancelled</div>
-            <div style={{ fontSize: '22px', fontWeight: 600, color: '#0f172a', lineHeight: 1.2 }}>{kpiStats.rejectedCancelled}</div>
+            <div style={{ fontSize: '12px', fontWeight: 600, color: 'var(--text-muted)' }}>Rejected / Cancelled</div>
+            <div style={{ fontSize: '22px', fontWeight: 600, color: 'var(--text-primary)', lineHeight: 1.2 }}>{kpiStats.rejectedCancelled}</div>
             <div style={{ display: 'flex', alignItems: 'center', gap: '6px', marginTop: '2px' }}>
-              <span style={{ fontSize: '11px', fontWeight: 600, color: '#64748b' }}>Total</span>
-              <span style={{ fontSize: '10.5px', fontWeight: 600, color: '#ef4444', background: '#fef2f2', padding: '1px 5px', borderRadius: '4px' }}>↑ 5.3% vs last month</span>
+              <span style={{ fontSize: '11px', fontWeight: 600, color: 'var(--text-muted)' }}>Total</span>
+              <span style={{ fontSize: '10.5px', fontWeight: 600, color: '#ef4444', background: 'rgba(239, 68, 68, 0.14)', padding: '1px 5px', borderRadius: '4px' }}>↑ 5.3% vs last month</span>
             </div>
           </div>
         </div>
@@ -460,12 +460,12 @@ export default function EnrollmentManager() {
         gap: '24px', alignItems: 'start' }}>
 
         {/* ─── LEFT COLUMN (70%): ENROLLMENTS TABLE CARD ─── */}
-        <div style={{ background: '#ffffff', borderRadius: '20px', border: '1px solid #e2e8f0', padding: '24px' }}>
+        <div style={{ background: 'var(--bg-card)', borderRadius: '20px', border: '1px solid var(--bg-glass-border)', padding: '24px' }}>
           
           {/* Subheader Toolbar & Sort */}
           <div style={{
             display: 'flex', justifyContent: 'space-between', alignItems: 'center',
-            marginBottom: '16px', flexWrap: 'wrap', gap: '14px', borderBottom: '1px solid #f1f5f9', paddingBottom: '14px' }}>
+            marginBottom: '16px', flexWrap: 'wrap', gap: '14px', borderBottom: '1px solid var(--bg-glass-border)', paddingBottom: '14px' }}>
             {/* Tabs */}
             <div style={{ display: 'flex', gap: '20px' }}>
               {['All Enrollments', 'Pending', 'Approved', 'Rejected', 'Cancelled'].map(tab => (
@@ -475,7 +475,7 @@ export default function EnrollmentManager() {
                   style={{
                     background: 'none', border: 'none', padding: '6px 0',
                     fontSize: '13.5px', fontWeight: activeTab === tab ? 800 : 600,
-                    color: activeTab === tab ? '#2563eb' : '#64748b',
+                    color: activeTab === tab ? '#2563eb' : 'var(--text-muted)',
                     cursor: 'pointer', position: 'relative' }}
                 >
                   {tab}
@@ -492,7 +492,7 @@ export default function EnrollmentManager() {
               onChange={e => setSortOrder(e.target.value)}
               style={{
                 height: '34px', padding: '0 10px', borderRadius: '8px',
-                background: '#ffffff', border: '1px solid #cbd5e1', color: '#0f172a',
+                background: 'var(--bg-card)', border: '1px solid var(--bg-glass-border)', color: 'var(--text-primary)',
                 fontSize: '12px', fontWeight: 500, outline: 'none', cursor: 'pointer' }}
             >
               <option value="newest">Sort: Newest First</option>
@@ -507,13 +507,13 @@ export default function EnrollmentManager() {
             display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap',
             marginBottom: '20px' }}>
             <div style={{ position: 'relative', flex: 1, minWidth: '220px' }}>
-              <FiSearch style={{ position: 'absolute', left: '12px', top: '50%', transform: 'translateY(-50%)', color: '#94a3b8' }} size={14} />
+              <FiSearch style={{ position: 'absolute', left: '12px', top: '50%', transform: 'translateY(-50%)', color: 'var(--text-muted)' }} size={14} />
               <input
                 type="text" placeholder="Search by name, email, phone or enrollment ID..." value={searchQuery}
                 onChange={e => setSearchQuery(e.target.value)}
                 style={{
                   height: '38px', width: '100%', padding: '0 12px 0 34px',
-                  borderRadius: '10px', border: '1px solid #cbd5e1', fontSize: '12.5px', outline: 'none', boxSizing: 'border-box' }}
+                  borderRadius: '10px', border: '1px solid var(--bg-glass-border)', fontSize: '12.5px', outline: 'none', boxSizing: 'border-box' }}
               />
             </div>
 
@@ -522,7 +522,7 @@ export default function EnrollmentManager() {
               onChange={e => setSelectedEventFilter(e.target.value)}
               style={{
                 height: '38px', padding: '0 12px', borderRadius: '10px',
-                background: '#ffffff', border: '1px solid #cbd5e1', color: '#0f172a',
+                background: 'var(--bg-card)', border: '1px solid var(--bg-glass-border)', color: 'var(--text-primary)',
                 fontSize: '12.5px', fontWeight: 500, outline: 'none', cursor: 'pointer' }}
             >
               <option value="All Events">All Events</option>
@@ -537,7 +537,7 @@ export default function EnrollmentManager() {
               onChange={e => setSelectedBatchFilter(e.target.value)}
               style={{
                 height: '38px', padding: '0 12px', borderRadius: '10px',
-                background: '#ffffff', border: '1px solid #cbd5e1', color: '#0f172a',
+                background: 'var(--bg-card)', border: '1px solid var(--bg-glass-border)', color: 'var(--text-primary)',
                 fontSize: '12.5px', fontWeight: 500, outline: 'none', cursor: 'pointer' }}
             >
               <option value="All Batches">All Batches</option>
@@ -551,7 +551,7 @@ export default function EnrollmentManager() {
               onChange={e => setSelectedStatusFilter(e.target.value)}
               style={{
                 height: '38px', padding: '0 12px', borderRadius: '10px',
-                background: '#ffffff', border: '1px solid #cbd5e1', color: '#0f172a',
+                background: 'var(--bg-card)', border: '1px solid var(--bg-glass-border)', color: 'var(--text-primary)',
                 fontSize: '12.5px', fontWeight: 500, outline: 'none', cursor: 'pointer' }}
             >
               <option value="All Status">All Status</option>
@@ -564,7 +564,7 @@ export default function EnrollmentManager() {
             <button
               type="button" style={{
                 height: '38px', padding: '0 14px', borderRadius: '10px',
-                background: '#ffffff', border: '1px solid #cbd5e1', color: '#0f172a',
+                background: 'var(--bg-card)', border: '1px solid var(--bg-glass-border)', color: 'var(--text-primary)',
                 fontSize: '12.5px', fontWeight: 500, cursor: 'pointer',
                 display: 'inline-flex', alignItems: 'center', gap: '6px' }}
             >
@@ -575,7 +575,7 @@ export default function EnrollmentManager() {
               type="button" onClick={handleClearFilters}
               style={{
                 height: '38px', padding: '0 12px', borderRadius: '10px',
-                background: 'none', border: 'none', color: '#64748b',
+                background: 'none', border: 'none', color: 'var(--text-muted)',
                 fontSize: '12.5px', fontWeight: 500, cursor: 'pointer' }}
             > Clear
             </button>
@@ -585,7 +585,7 @@ export default function EnrollmentManager() {
           <div style={{ overflowX: 'auto' }}>
             <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '13px', textAlign: 'left' }}>
               <thead>
-                <tr style={{ borderBottom: '1px solid #f1f5f9', color: '#64748b' }}>
+                <tr style={{ borderBottom: '1px solid var(--bg-glass-border)', color: 'var(--text-muted)' }}>
                   <th style={{ padding: '12px 10px', width: '32px' }}>
                     <input
                       type="checkbox" checked={selectedIds.length === filteredEnrollments.length && filteredEnrollments.length > 0}
@@ -625,7 +625,7 @@ export default function EnrollmentManager() {
                     );
                   } else if (e.status === 'Cancelled') {
                     statusBadge = (
-                      <span style={{ color: '#64748b', fontSize: '12px', fontWeight: 600, display: 'inline-flex', alignItems: 'center', gap: '5px' }}>
+                      <span style={{ color: 'var(--text-muted)', fontSize: '12px', fontWeight: 600, display: 'inline-flex', alignItems: 'center', gap: '5px' }}>
                         <span style={{ width: '6px', height: '6px', borderRadius: '50%', backgroundColor: '#94a3b8' }} /> Cancelled
                       </span>
                     );
@@ -634,11 +634,11 @@ export default function EnrollmentManager() {
                   let paymentContent = (
                     <div>
                       <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-                        <span style={{ background: '#ecfdf5', color: '#059669', fontSize: '11px', fontWeight: 600, padding: '1px 6px', borderRadius: '4px' }}> Paid
+                        <span style={{ background: 'rgba(16, 185, 129, 0.14)', color: '#059669', fontSize: '11px', fontWeight: 600, padding: '1px 6px', borderRadius: '4px' }}> Paid
                         </span>
-                        <span style={{ fontWeight: 600, color: '#0f172a' }}>₹{e.amount || 50}</span>
+                        <span style={{ fontWeight: 600, color: 'var(--text-primary)' }}>₹{e.amount || 50}</span>
                       </div>
-                      <div style={{ fontSize: '11px', color: '#64748b', marginTop: '2px', fontFamily: 'var(--font-mono)' }}> Txn ID: {e.txnId || 'TXN12345'}
+                      <div style={{ fontSize: '11px', color: 'var(--text-muted)', marginTop: '2px', fontFamily: 'var(--font-mono)' }}> Txn ID: {e.txnId || 'TXN12345'}
                       </div>
                     </div>
                   );
@@ -646,25 +646,25 @@ export default function EnrollmentManager() {
                   if (e.paymentStatus === 'Pending') {
                     paymentContent = (
                       <div>
-                        <span style={{ background: '#fffbeb', color: '#d97706', fontSize: '11px', fontWeight: 600, padding: '1px 6px', borderRadius: '4px' }}> Pending
+                        <span style={{ background: 'rgba(245, 158, 11, 0.14)', color: '#d97706', fontSize: '11px', fontWeight: 600, padding: '1px 6px', borderRadius: '4px' }}> Pending
                         </span>
-                        <div style={{ fontWeight: 600, color: '#0f172a', fontSize: '12px', marginTop: '2px' }}>₹{e.amount || 50}</div>
+                        <div style={{ fontWeight: 600, color: 'var(--text-primary)', fontSize: '12px', marginTop: '2px' }}>₹{e.amount || 50}</div>
                       </div>
                     );
                   } else if (e.paymentStatus === 'Failed') {
                     paymentContent = (
                       <div>
-                        <span style={{ background: '#fef2f2', color: '#ef4444', fontSize: '11px', fontWeight: 600, padding: '1px 6px', borderRadius: '4px' }}> Failed
+                        <span style={{ background: 'rgba(239, 68, 68, 0.14)', color: '#ef4444', fontSize: '11px', fontWeight: 600, padding: '1px 6px', borderRadius: '4px' }}> Failed
                         </span>
-                        <div style={{ fontWeight: 600, color: '#0f172a', fontSize: '12px', marginTop: '2px' }}>₹{e.amount || 30}</div>
+                        <div style={{ fontWeight: 600, color: 'var(--text-primary)', fontSize: '12px', marginTop: '2px' }}>₹{e.amount || 30}</div>
                       </div>
                     );
                   } else if (e.paymentStatus === 'Refunded') {
                     paymentContent = (
                       <div>
-                        <span style={{ background: '#eff6ff', color: '#2563eb', fontSize: '11px', fontWeight: 600, padding: '1px 6px', borderRadius: '4px' }}> Refunded
+                        <span style={{ background: 'rgba(37, 99, 235, 0.12)', color: '#2563eb', fontSize: '11px', fontWeight: 600, padding: '1px 6px', borderRadius: '4px' }}> Refunded
                         </span>
-                        <div style={{ fontWeight: 600, color: '#0f172a', fontSize: '12px', marginTop: '2px' }}>₹{e.amount || 30}</div>
+                        <div style={{ fontWeight: 600, color: 'var(--text-primary)', fontSize: '12px', marginTop: '2px' }}>₹{e.amount || 30}</div>
                       </div>
                     );
                   }
@@ -672,9 +672,9 @@ export default function EnrollmentManager() {
                   return (
                     <tr
                       key={e.id}
-                      style={{ borderBottom: '1px solid #f8fafc', transition: 'background 0.15s ease' }}
-                      onMouseEnter={ev => ev.currentTarget.style.background = '#f8fafc'}
-                      onMouseLeave={ev => ev.currentTarget.style.background = '#ffffff'}
+                      style={{ borderBottom: '1px solid var(--bg-glass-border)', transition: 'background 0.15s ease' }}
+                      onMouseEnter={ev => ev.currentTarget.style.background = 'var(--bg-hover)'}
+                      onMouseLeave={ev => ev.currentTarget.style.background = 'transparent'}
                     >
                       <td style={{ padding: '14px 10px' }}>
                         <input
@@ -684,7 +684,7 @@ export default function EnrollmentManager() {
                       </td>
 
                       {/* Enrollment ID */}
-                      <td style={{ padding: '14px', fontFamily: 'var(--font-mono)', fontWeight: 600, color: '#475569', fontSize: '12.5px' }}>
+                      <td style={{ padding: '14px', fontFamily: 'var(--font-mono)', fontWeight: 600, color: 'var(--text-secondary)', fontSize: '12.5px' }}>
                         {e.enrollmentId || e.id}
                       </td>
 
@@ -693,23 +693,23 @@ export default function EnrollmentManager() {
                         <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
                           <div style={{
                             width: '34px', height: '34px', borderRadius: '50%',
-                            background: '#ede9fe', color: '#6d28d9', fontSize: '15px', fontWeight: 600,
+                            background: 'rgba(124, 58, 237, 0.14)', color: '#8b5cf6', fontSize: '15px', fontWeight: 600,
                             display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0
                           }}>
                             {e.avatar || e.name?.charAt(0) || 'S'}
                           </div>
                           <div>
-                            <div style={{ fontWeight: 600, color: '#0f172a' }}>{e.name}</div>
-                            <div style={{ fontSize: '11.5px', color: '#64748b' }}>{e.email}</div>
-                            <div style={{ fontSize: '11px', color: '#94a3b8' }}>{e.phone}</div>
+                            <div style={{ fontWeight: 600, color: 'var(--text-primary)' }}>{e.name}</div>
+                            <div style={{ fontSize: '11.5px', color: 'var(--text-muted)' }}>{e.email}</div>
+                            <div style={{ fontSize: '11px', color: 'var(--text-muted)' }}>{e.phone}</div>
                           </div>
                         </div>
                       </td>
 
                       {/* Competition */}
                       <td style={{ padding: '14px' }}>
-                        <div style={{ fontWeight: 500, color: '#0f172a', fontSize: '12.5px' }}>{e.competition}</div>
-                        <div style={{ fontSize: '11px', color: '#64748b', marginTop: '2px' }}>{e.competitionDate || '23 Aug 2026 • 10:00 AM'}</div>
+                        <div style={{ fontWeight: 500, color: 'var(--text-primary)', fontSize: '12.5px' }}>{e.competition}</div>
+                        <div style={{ fontSize: '11px', color: 'var(--text-muted)', marginTop: '2px' }}>{e.competitionDate || '23 Aug 2026 • 10:00 AM'}</div>
                       </td>
 
                       {/* Status */}
@@ -724,8 +724,8 @@ export default function EnrollmentManager() {
 
                       {/* Enrolled On */}
                       <td style={{ padding: '14px' }}>
-                        <div style={{ fontWeight: 600, color: '#0f172a', fontSize: '12px' }}>{e.enrolledDate || '23 Aug 2026'}</div>
-                        <div style={{ fontSize: '11px', color: '#64748b', marginTop: '2px' }}>{e.enrolledTime || '10:00 AM'}</div>
+                        <div style={{ fontWeight: 600, color: 'var(--text-primary)', fontSize: '12px' }}>{e.enrolledDate || '23 Aug 2026'}</div>
+                        <div style={{ fontSize: '11px', color: 'var(--text-muted)', marginTop: '2px' }}>{e.enrolledTime || '10:00 AM'}</div>
                       </td>
 
                       {/* Actions */}
@@ -735,7 +735,7 @@ export default function EnrollmentManager() {
                             type="button" onClick={() => setViewingEnrollment(e)}
                             title="View Enrollment Details" style={{
                               width: '32px', height: '32px', borderRadius: '8px',
-                              background: '#eff6ff', border: '1px solid #bfdbfe', color: '#2563eb',
+                              background: 'rgba(37, 99, 235, 0.12)', border: '1px solid rgba(59, 130, 246, 0.35)', color: '#2563eb',
                               display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer' }}
                           >
                             <FiEye size={14} />
@@ -745,7 +745,7 @@ export default function EnrollmentManager() {
                             type="button" onClick={() => { setEditingEnrollment(e); setViewingEnrollment(e); }}
                             title="Edit Enrollment" style={{
                               width: '32px', height: '32px', borderRadius: '8px',
-                              background: '#eff6ff', border: '1px solid #bfdbfe', color: '#2563eb',
+                              background: 'rgba(37, 99, 235, 0.12)', border: '1px solid rgba(59, 130, 246, 0.35)', color: '#2563eb',
                               display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer' }}
                           >
                             <FiEdit2 size={14} />
@@ -755,7 +755,7 @@ export default function EnrollmentManager() {
                             type="button" onClick={() => setOpenMenuId(openMenuId === e.id ? null : e.id)}
                             title="More Actions" style={{
                               width: '32px', height: '32px', borderRadius: '8px',
-                              background: '#ffffff', border: '1px solid #e2e8f0', color: '#64748b',
+                              background: 'var(--bg-card)', border: '1px solid var(--bg-glass-border)', color: 'var(--text-muted)',
                               display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer' }}
                           >
                             <FiMoreVertical size={14} />
@@ -764,8 +764,8 @@ export default function EnrollmentManager() {
                           {openMenuId === e.id && (
                             <div style={{
                               position: 'absolute', right: 0, top: '38px', zIndex: 60,
-                              width: '180px', background: '#ffffff', borderRadius: '12px',
-                              border: '1px solid #e2e8f0', boxShadow: '0 10px 25px rgba(0,0,0,0.1)',
+                              width: '180px', background: 'var(--bg-card)', borderRadius: '12px',
+                              border: '1px solid var(--bg-glass-border)', boxShadow: '0 10px 25px rgba(0,0,0,0.1)',
                               padding: '6px', display: 'flex', flexDirection: 'column', gap: '4px', textAlign: 'left' }}>
                               <button
                                 onClick={() => { handleUpdateStatus(e.id, 'Approved', 'Paid'); setOpenMenuId(null); }}
@@ -799,35 +799,35 @@ export default function EnrollmentManager() {
           {/* Pagination Footer */}
           <div style={{
             display: 'flex', justifyContent: 'space-between', alignItems: 'center',
-            marginTop: '20px', paddingTop: '16px', borderTop: '1px solid #f1f5f9',
-            flexWrap: 'wrap', gap: '12px', fontSize: '12.5px', color: '#64748b' }}>
+            marginTop: '20px', paddingTop: '16px', borderTop: '1px solid var(--bg-glass-border)',
+            flexWrap: 'wrap', gap: '12px', fontSize: '12.5px', color: 'var(--text-muted)' }}>
             <div> Showing 1 to {Math.min(8, filteredEnrollments.length)} of {kpiStats.totalEnrollments.toLocaleString()} enrollments
             </div>
 
             <div style={{ display: 'flex', gap: '6px' }}>
-              <button style={{ width: '28px', height: '28px', borderRadius: '6px', border: '1px solid #e2e8f0', background: '#ffffff', color: '#64748b', cursor: 'pointer' }}>&lt;</button>
+              <button style={{ width: '28px', height: '28px', borderRadius: '6px', border: '1px solid var(--bg-glass-border)', background: 'var(--bg-card)', color: 'var(--text-muted)', cursor: 'pointer' }}>&lt;</button>
               <button style={{ width: '28px', height: '28px', borderRadius: '6px', border: 'none', background: '#2563eb', color: '#ffffff', fontWeight: 600, cursor: 'pointer' }}>1</button>
-              <button style={{ width: '28px', height: '28px', borderRadius: '6px', border: '1px solid #e2e8f0', background: '#ffffff', color: '#64748b', cursor: 'pointer' }}>2</button>
-              <button style={{ width: '28px', height: '28px', borderRadius: '6px', border: '1px solid #e2e8f0', background: '#ffffff', color: '#64748b', cursor: 'pointer' }}>3</button>
-              <span style={{ display: 'flex', alignItems: 'center', padding: '0 4px', color: '#94a3b8' }}>...</span>
-              <button style={{ width: '36px', height: '28px', borderRadius: '6px', border: '1px solid #e2e8f0', background: '#ffffff', color: '#64748b', cursor: 'pointer' }}>156</button>
-              <button style={{ width: '28px', height: '28px', borderRadius: '6px', border: '1px solid #e2e8f0', background: '#ffffff', color: '#64748b', cursor: 'pointer' }}>&gt;</button>
+              <button style={{ width: '28px', height: '28px', borderRadius: '6px', border: '1px solid var(--bg-glass-border)', background: 'var(--bg-card)', color: 'var(--text-muted)', cursor: 'pointer' }}>2</button>
+              <button style={{ width: '28px', height: '28px', borderRadius: '6px', border: '1px solid var(--bg-glass-border)', background: 'var(--bg-card)', color: 'var(--text-muted)', cursor: 'pointer' }}>3</button>
+              <span style={{ display: 'flex', alignItems: 'center', padding: '0 4px', color: 'var(--text-muted)' }}>...</span>
+              <button style={{ width: '36px', height: '28px', borderRadius: '6px', border: '1px solid var(--bg-glass-border)', background: 'var(--bg-card)', color: 'var(--text-muted)', cursor: 'pointer' }}>156</button>
+              <button style={{ width: '28px', height: '28px', borderRadius: '6px', border: '1px solid var(--bg-glass-border)', background: 'var(--bg-card)', color: 'var(--text-muted)', cursor: 'pointer' }}>&gt;</button>
             </div>
           </div>
 
           {/* Bulk Actions Bar */}
           <div style={{
-            marginTop: '20px', paddingTop: '16px', borderTop: '1px solid #f1f5f9',
+            marginTop: '20px', paddingTop: '16px', borderTop: '1px solid var(--bg-glass-border)',
             display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '12px' }}>
             <div>
-              <div style={{ fontSize: '12px', fontWeight: 600, color: '#0f172a', marginBottom: '8px' }}>Bulk Actions</div>
+              <div style={{ fontSize: '12px', fontWeight: 600, color: 'var(--text-primary)', marginBottom: '8px' }}>Bulk Actions</div>
               <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
                 <button
                   type="button" onClick={handleBulkApprove}
                   disabled={selectedIds.length === 0}
                   style={{
-                    padding: '8px 14px', borderRadius: '8px', border: '1px solid #a7f3d0',
-                    background: '#ecfdf5', color: '#065f46', fontSize: '12px', fontWeight: 600,
+                    padding: '8px 14px', borderRadius: '8px', border: '1px solid rgba(16, 185, 129, 0.35)',
+                    background: 'rgba(16, 185, 129, 0.14)', color: '#10b981', fontSize: '12px', fontWeight: 600,
                     cursor: selectedIds.length > 0 ? 'pointer' : 'not-allowed', opacity: selectedIds.length > 0 ? 1 : 0.6,
                     display: 'inline-flex', alignItems: 'center', gap: '6px' }}
                 >
@@ -838,8 +838,8 @@ export default function EnrollmentManager() {
                   type="button" onClick={handleBulkReject}
                   disabled={selectedIds.length === 0}
                   style={{
-                    padding: '8px 14px', borderRadius: '8px', border: '1px solid #fecaca',
-                    background: '#fef2f2', color: '#991b1b', fontSize: '12px', fontWeight: 600,
+                    padding: '8px 14px', borderRadius: '8px', border: '1px solid rgba(239, 68, 68, 0.35)',
+                    background: 'rgba(239, 68, 68, 0.14)', color: '#ef4444', fontSize: '12px', fontWeight: 600,
                     cursor: selectedIds.length > 0 ? 'pointer' : 'not-allowed', opacity: selectedIds.length > 0 ? 1 : 0.6,
                     display: 'inline-flex', alignItems: 'center', gap: '6px' }}
                 >
@@ -850,8 +850,8 @@ export default function EnrollmentManager() {
                   type="button" onClick={() => handleExportCSV(true)}
                   disabled={selectedIds.length === 0}
                   style={{
-                    padding: '8px 14px', borderRadius: '8px', border: '1px solid #cbd5e1',
-                    background: '#ffffff', color: '#0f172a', fontSize: '12px', fontWeight: 500,
+                    padding: '8px 14px', borderRadius: '8px', border: '1px solid var(--bg-glass-border)',
+                    background: 'var(--bg-card)', color: 'var(--text-primary)', fontSize: '12px', fontWeight: 500,
                     cursor: selectedIds.length > 0 ? 'pointer' : 'not-allowed', opacity: selectedIds.length > 0 ? 1 : 0.6,
                     display: 'inline-flex', alignItems: 'center', gap: '6px' }}
                 >
@@ -862,8 +862,8 @@ export default function EnrollmentManager() {
                   type="button" onClick={() => alert(`Broadcast SMS/Email to ${selectedIds.length} selected students.`)}
                   disabled={selectedIds.length === 0}
                   style={{
-                    padding: '8px 14px', borderRadius: '8px', border: '1px solid #cbd5e1',
-                    background: '#ffffff', color: '#0f172a', fontSize: '12px', fontWeight: 500,
+                    padding: '8px 14px', borderRadius: '8px', border: '1px solid var(--bg-glass-border)',
+                    background: 'var(--bg-card)', color: 'var(--text-primary)', fontSize: '12px', fontWeight: 500,
                     cursor: selectedIds.length > 0 ? 'pointer' : 'not-allowed', opacity: selectedIds.length > 0 ? 1 : 0.6,
                     display: 'inline-flex', alignItems: 'center', gap: '6px' }}
                 >
@@ -874,9 +874,9 @@ export default function EnrollmentManager() {
 
             <div style={{
               display: 'flex', alignItems: 'center', gap: '8px',
-              padding: '6px 12px', background: '#eff6ff', borderRadius: '8px', border: '1px solid #bfdbfe' }}>
+              padding: '6px 12px', background: 'rgba(37, 99, 235, 0.12)', borderRadius: '8px', border: '1px solid rgba(59, 130, 246, 0.35)' }}>
               <FiAlertCircle style={{ color: '#2563eb' }} size={14} />
-              <div style={{ fontSize: '11.5px', color: '#1e40af' }}>
+              <div style={{ fontSize: '11.5px', color: '#3b82f6' }}>
                 <span style={{ fontWeight: 600 }}>{selectedIds.length} Selected</span> • Select enrollments to perform actions
               </div>
             </div>
@@ -888,48 +888,48 @@ export default function EnrollmentManager() {
         <div style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
 
           {/* CARD 1: NEW ENROLLMENT FORM */}
-          <div style={{ background: '#ffffff', borderRadius: '20px', border: '1px solid #e2e8f0', padding: '22px' }}>
-            <h3 style={{ fontSize: '15px', fontWeight: 600, margin: '0 0 16px 0', color: '#0f172a', display: 'flex', alignItems: 'center', gap: '8px' }}>
+          <div style={{ background: 'var(--bg-card)', borderRadius: '20px', border: '1px solid var(--bg-glass-border)', padding: '22px' }}>
+            <h3 style={{ fontSize: '15px', fontWeight: 600, margin: '0 0 16px 0', color: 'var(--text-primary)', display: 'flex', alignItems: 'center', gap: '8px' }}>
               <FiUserPlus style={{ color: '#4f46e5' }} /> New Enrollment
             </h3>
 
             <form onSubmit={handleCreateEnrollment} style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
               <div>
-                <label style={{ fontSize: '12px', fontWeight: 500, color: '#1e293b', display: 'block', marginBottom: '4px' }}>Participant Name *</label>
+                <label style={{ fontSize: '12px', fontWeight: 500, color: 'var(--text-primary)', display: 'block', marginBottom: '4px' }}>Participant Name *</label>
                 <input
                   type="text" placeholder="Enter full name" value={formState.name}
                   onChange={e => setFormState({ ...formState, name: e.target.value })}
-                  style={{ width: '100%', height: '38px', padding: '0 12px', borderRadius: '8px', border: '1.5px solid #cbd5e1', fontSize: '12.5px', outline: 'none', boxSizing: 'border-box' }}
+                  style={{ width: '100%', height: '38px', padding: '0 12px', borderRadius: '8px', border: '1.5px solid var(--bg-glass-border)', fontSize: '12.5px', outline: 'none', boxSizing: 'border-box' }}
                   required
                 />
               </div>
 
               <div>
-                <label style={{ fontSize: '12px', fontWeight: 500, color: '#1e293b', display: 'block', marginBottom: '4px' }}>Email *</label>
+                <label style={{ fontSize: '12px', fontWeight: 500, color: 'var(--text-primary)', display: 'block', marginBottom: '4px' }}>Email *</label>
                 <input
                   type="email" placeholder="Enter email address" value={formState.email}
                   onChange={e => setFormState({ ...formState, email: e.target.value })}
-                  style={{ width: '100%', height: '38px', padding: '0 12px', borderRadius: '8px', border: '1.5px solid #cbd5e1', fontSize: '12.5px', outline: 'none', boxSizing: 'border-box' }}
+                  style={{ width: '100%', height: '38px', padding: '0 12px', borderRadius: '8px', border: '1.5px solid var(--bg-glass-border)', fontSize: '12.5px', outline: 'none', boxSizing: 'border-box' }}
                   required
                 />
               </div>
 
               <div>
-                <label style={{ fontSize: '12px', fontWeight: 500, color: '#1e293b', display: 'block', marginBottom: '4px' }}>Phone Number *</label>
+                <label style={{ fontSize: '12px', fontWeight: 500, color: 'var(--text-primary)', display: 'block', marginBottom: '4px' }}>Phone Number *</label>
                 <input
                   type="text" placeholder="Enter phone number" value={formState.phone}
                   onChange={e => setFormState({ ...formState, phone: e.target.value })}
-                  style={{ width: '100%', height: '38px', padding: '0 12px', borderRadius: '8px', border: '1.5px solid #cbd5e1', fontSize: '12.5px', outline: 'none', boxSizing: 'border-box' }}
+                  style={{ width: '100%', height: '38px', padding: '0 12px', borderRadius: '8px', border: '1.5px solid var(--bg-glass-border)', fontSize: '12.5px', outline: 'none', boxSizing: 'border-box' }}
                   required
                 />
               </div>
 
               <div>
-                <label style={{ fontSize: '12px', fontWeight: 500, color: '#1e293b', display: 'block', marginBottom: '4px' }}>Event / Competition *</label>
+                <label style={{ fontSize: '12px', fontWeight: 500, color: 'var(--text-primary)', display: 'block', marginBottom: '4px' }}>Event / Competition *</label>
                 <select
                   value={formState.competition}
                   onChange={e => setFormState({ ...formState, competition: e.target.value })}
-                  style={{ width: '100%', height: '38px', padding: '0 10px', borderRadius: '8px', border: '1.5px solid #cbd5e1', fontSize: '12.5px', outline: 'none', boxSizing: 'border-box' }}
+                  style={{ width: '100%', height: '38px', padding: '0 10px', borderRadius: '8px', border: '1.5px solid var(--bg-glass-border)', fontSize: '12.5px', outline: 'none', boxSizing: 'border-box' }}
                 >
                   <option value="National Speed Typing Championship 2026">National Speed Typing Championship 2026</option>
                   <option value="Pro Typing League">Pro Typing League</option>
@@ -939,11 +939,11 @@ export default function EnrollmentManager() {
               </div>
 
               <div>
-                <label style={{ fontSize: '12px', fontWeight: 500, color: '#1e293b', display: 'block', marginBottom: '4px' }}>Batch (Optional)</label>
+                <label style={{ fontSize: '12px', fontWeight: 500, color: 'var(--text-primary)', display: 'block', marginBottom: '4px' }}>Batch (Optional)</label>
                 <select
                   value={formState.batch}
                   onChange={e => setFormState({ ...formState, batch: e.target.value })}
-                  style={{ width: '100%', height: '38px', padding: '0 10px', borderRadius: '8px', border: '1.5px solid #cbd5e1', fontSize: '12.5px', outline: 'none', boxSizing: 'border-box' }}
+                  style={{ width: '100%', height: '38px', padding: '0 10px', borderRadius: '8px', border: '1.5px solid var(--bg-glass-border)', fontSize: '12.5px', outline: 'none', boxSizing: 'border-box' }}
                 >
                   <option value="">Select batch</option>
                   <option value="Batch A - Morning">Batch A - Morning</option>
@@ -953,11 +953,11 @@ export default function EnrollmentManager() {
               </div>
 
               <div>
-                <label style={{ fontSize: '12px', fontWeight: 500, color: '#1e293b', display: 'block', marginBottom: '4px' }}>Payment Status</label>
+                <label style={{ fontSize: '12px', fontWeight: 500, color: 'var(--text-primary)', display: 'block', marginBottom: '4px' }}>Payment Status</label>
                 <select
                   value={formState.paymentStatus}
                   onChange={e => setFormState({ ...formState, paymentStatus: e.target.value })}
-                  style={{ width: '100%', height: '38px', padding: '0 10px', borderRadius: '8px', border: '1.5px solid #cbd5e1', fontSize: '12.5px', outline: 'none', boxSizing: 'border-box' }}
+                  style={{ width: '100%', height: '38px', padding: '0 10px', borderRadius: '8px', border: '1.5px solid var(--bg-glass-border)', fontSize: '12.5px', outline: 'none', boxSizing: 'border-box' }}
                 >
                   <option value="Approved">Approved (Paid)</option>
                   <option value="Pending">Pending Verification</option>
@@ -968,7 +968,7 @@ export default function EnrollmentManager() {
               <div style={{ display: 'grid', gridTemplateColumns: '1fr 1.5fr', gap: '8px', marginTop: '6px' }}>
                 <button
                   type="button" onClick={() => setFormState({ name: '', email: '', phone: '', competition: 'National Speed Typing Championship 2026', batch: '', paymentStatus: 'Approved' })}
-                  style={{ height: '38px', borderRadius: '8px', border: '1px solid #cbd5e1', background: '#fff', fontSize: '12.5px', fontWeight: 500, cursor: 'pointer' }}
+                  style={{ height: '38px', borderRadius: '8px', border: '1px solid var(--bg-glass-border)', background: 'var(--bg-card)', fontSize: '12.5px', fontWeight: 500, cursor: 'pointer' }}
                 > Reset
                 </button>
                 <button
@@ -982,8 +982,8 @@ export default function EnrollmentManager() {
           </div>
 
           {/* CARD 2: ENROLLMENT SUMMARY (DONUT CHART) */}
-          <div style={{ background: '#ffffff', borderRadius: '20px', border: '1px solid #e2e8f0', padding: '22px' }}>
-            <h3 style={{ fontSize: '15px', fontWeight: 600, margin: '0 0 16px 0', color: '#0f172a' }}> Enrollment Summary <span style={{ fontSize: '12px', color: '#64748b', fontWeight: 500 }}>(This Month)</span>
+          <div style={{ background: 'var(--bg-card)', borderRadius: '20px', border: '1px solid var(--bg-glass-border)', padding: '22px' }}>
+            <h3 style={{ fontSize: '15px', fontWeight: 600, margin: '0 0 16px 0', color: 'var(--text-primary)' }}> Enrollment Summary <span style={{ fontSize: '12px', color: 'var(--text-muted)', fontWeight: 500 }}>(This Month)</span>
             </h3>
 
             <div style={{ position: 'relative', width: '160px', height: '160px', margin: '0 auto 16px auto' }}>
@@ -991,35 +991,35 @@ export default function EnrollmentManager() {
               <div style={{
                 position: 'absolute', inset: 0, display: 'flex', flexDirection: 'column',
                 alignItems: 'center', justifyContent: 'center', pointerEvents: 'none' }}>
-                <span style={{ fontSize: '22px', fontWeight: 600, color: '#0f172a', lineHeight: 1 }}>{kpiStats.newEnrollments}</span>
-                <span style={{ fontSize: '11px', color: '#64748b', fontWeight: 600, marginTop: '2px' }}>New Enrollments</span>
+                <span style={{ fontSize: '22px', fontWeight: 600, color: 'var(--text-primary)', lineHeight: 1 }}>{kpiStats.newEnrollments}</span>
+                <span style={{ fontSize: '11px', color: 'var(--text-muted)', fontWeight: 600, marginTop: '2px' }}>New Enrollments</span>
               </div>
             </div>
 
             <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', fontSize: '12px' }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                <span style={{ display: 'flex', alignItems: 'center', gap: '6px', color: '#475569' }}>
+                <span style={{ display: 'flex', alignItems: 'center', gap: '6px', color: 'var(--text-secondary)' }}>
                   <span style={{ width: '8px', height: '8px', borderRadius: '50%', backgroundColor: '#10b981' }} /> Approved
                 </span>
-                <span style={{ fontWeight: 500, color: '#0f172a' }}>{kpiStats.approved} ({kpiStats.totalEnrollments ? Math.round(kpiStats.approved / kpiStats.totalEnrollments * 100) : 0}%)</span>
+                <span style={{ fontWeight: 500, color: 'var(--text-primary)' }}>{kpiStats.approved} ({kpiStats.totalEnrollments ? Math.round(kpiStats.approved / kpiStats.totalEnrollments * 100) : 0}%)</span>
               </div>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                <span style={{ display: 'flex', alignItems: 'center', gap: '6px', color: '#475569' }}>
+                <span style={{ display: 'flex', alignItems: 'center', gap: '6px', color: 'var(--text-secondary)' }}>
                   <span style={{ width: '8px', height: '8px', borderRadius: '50%', backgroundColor: '#f59e0b' }} /> Pending
                 </span>
-                <span style={{ fontWeight: 500, color: '#0f172a' }}>{kpiStats.pendingApproval} ({kpiStats.totalEnrollments ? Math.round(kpiStats.pendingApproval / kpiStats.totalEnrollments * 100) : 0}%)</span>
+                <span style={{ fontWeight: 500, color: 'var(--text-primary)' }}>{kpiStats.pendingApproval} ({kpiStats.totalEnrollments ? Math.round(kpiStats.pendingApproval / kpiStats.totalEnrollments * 100) : 0}%)</span>
               </div>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                <span style={{ display: 'flex', alignItems: 'center', gap: '6px', color: '#475569' }}>
+                <span style={{ display: 'flex', alignItems: 'center', gap: '6px', color: 'var(--text-secondary)' }}>
                   <span style={{ width: '8px', height: '8px', borderRadius: '50%', backgroundColor: '#ef4444' }} /> Rejected
                 </span>
-                <span style={{ fontWeight: 500, color: '#0f172a' }}>{enrollments.filter(e => e.status === 'Rejected').length} ({kpiStats.totalEnrollments ? Math.round(enrollments.filter(e => e.status === 'Rejected').length / kpiStats.totalEnrollments * 100) : 0}%)</span>
+                <span style={{ fontWeight: 500, color: 'var(--text-primary)' }}>{enrollments.filter(e => e.status === 'Rejected').length} ({kpiStats.totalEnrollments ? Math.round(enrollments.filter(e => e.status === 'Rejected').length / kpiStats.totalEnrollments * 100) : 0}%)</span>
               </div>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                <span style={{ display: 'flex', alignItems: 'center', gap: '6px', color: '#475569' }}>
+                <span style={{ display: 'flex', alignItems: 'center', gap: '6px', color: 'var(--text-secondary)' }}>
                   <span style={{ width: '8px', height: '8px', borderRadius: '50%', backgroundColor: '#94a3b8' }} /> Cancelled
                 </span>
-                <span style={{ fontWeight: 500, color: '#0f172a' }}>{enrollments.filter(e => e.status === 'Cancelled').length} ({kpiStats.totalEnrollments ? Math.round(enrollments.filter(e => e.status === 'Cancelled').length / kpiStats.totalEnrollments * 100) : 0}%)</span>
+                <span style={{ fontWeight: 500, color: 'var(--text-primary)' }}>{enrollments.filter(e => e.status === 'Cancelled').length} ({kpiStats.totalEnrollments ? Math.round(enrollments.filter(e => e.status === 'Cancelled').length / kpiStats.totalEnrollments * 100) : 0}%)</span>
               </div>
             </div>
           </div>
@@ -1038,60 +1038,60 @@ export default function EnrollmentManager() {
           display: 'flex', justifyContent: 'flex-end' }} onClick={() => setViewingEnrollment(null)}>
           <div onClick={e => e.stopPropagation()} style={{
             maxWidth: '520px', width: '100%', height: '100%', overflowY: 'auto',
-            background: '#ffffff', borderLeft: '1px solid #e2e8f0',
+            background: 'var(--bg-card)', borderLeft: '1px solid var(--bg-glass-border)',
             boxShadow: '-10px 0 40px rgba(0,0,0,0.15)', padding: '32px 28px',
             display: 'flex', flexDirection: 'column', gap: '20px' }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
                 <div style={{
                   width: '46px', height: '46px', borderRadius: '50%',
-                  background: '#ede9fe', color: '#6d28d9', fontSize: '20px', fontWeight: 600,
+                  background: 'rgba(124, 58, 237, 0.14)', color: '#8b5cf6', fontSize: '20px', fontWeight: 600,
                   display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
                   {viewingEnrollment.avatar || viewingEnrollment.name?.charAt(0) || 'S'}
                 </div>
                 <div>
-                  <h2 style={{ fontSize: '18px', fontWeight: 600, color: '#0f172a', margin: 0 }}>
+                  <h2 style={{ fontSize: '18px', fontWeight: 600, color: 'var(--text-primary)', margin: 0 }}>
                     {viewingEnrollment.name}
                   </h2>
-                  <div style={{ fontSize: '12px', color: '#64748b', marginTop: '2px' }}> ID: {viewingEnrollment.enrollmentId || viewingEnrollment.id} • {viewingEnrollment.status}
+                  <div style={{ fontSize: '12px', color: 'var(--text-muted)', marginTop: '2px' }}> ID: {viewingEnrollment.enrollmentId || viewingEnrollment.id} • {viewingEnrollment.status}
                   </div>
                 </div>
               </div>
 
-              <button onClick={() => setViewingEnrollment(null)} style={{ background: '#f8fafc', border: '1px solid #e2e8f0', borderRadius: '50%', width: '36px', height: '36px', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer' }}>
+              <button onClick={() => setViewingEnrollment(null)} style={{ background: 'var(--bg-glass)', border: '1px solid var(--bg-glass-border)', borderRadius: '50%', width: '36px', height: '36px', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer' }}>
                 <FiX size={18} />
               </button>
             </div>
 
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: '12px' }}>
-              <div style={{ padding: '14px', background: '#eff6ff', borderRadius: '14px', border: '1px solid #bfdbfe' }}>
-                <div style={{ fontSize: '11px', color: '#1e40af', fontWeight: 500 }}>PAYMENT STATUS</div>
+              <div style={{ padding: '14px', background: 'rgba(37, 99, 235, 0.12)', borderRadius: '14px', border: '1px solid rgba(59, 130, 246, 0.35)' }}>
+                <div style={{ fontSize: '11px', color: '#3b82f6', fontWeight: 500 }}>PAYMENT STATUS</div>
                 <div style={{ fontSize: '18px', fontWeight: 600, color: '#2563eb' }}>{viewingEnrollment.paymentStatus || 'Paid'} (₹{viewingEnrollment.amount || 50})</div>
-                <div style={{ fontSize: '11px', color: '#64748b', marginTop: '4px', fontFamily: 'var(--font-mono)' }}>{viewingEnrollment.txnId || 'TXN12345'}</div>
+                <div style={{ fontSize: '11px', color: 'var(--text-muted)', marginTop: '4px', fontFamily: 'var(--font-mono)' }}>{viewingEnrollment.txnId || 'TXN12345'}</div>
               </div>
-              <div style={{ padding: '14px', background: '#ecfdf5', borderRadius: '14px', border: '1px solid #a7f3d0' }}>
-                <div style={{ fontSize: '11px', color: '#065f46', fontWeight: 500 }}>ENROLLMENT STATUS</div>
+              <div style={{ padding: '14px', background: 'rgba(16, 185, 129, 0.14)', borderRadius: '14px', border: '1px solid rgba(16, 185, 129, 0.35)' }}>
+                <div style={{ fontSize: '11px', color: '#10b981', fontWeight: 500 }}>ENROLLMENT STATUS</div>
                 <div style={{ fontSize: '18px', fontWeight: 600, color: '#10b981' }}>{viewingEnrollment.status}</div>
-                <div style={{ fontSize: '11px', color: '#64748b', marginTop: '4px' }}>{viewingEnrollment.enrolledDate}</div>
+                <div style={{ fontSize: '11px', color: 'var(--text-muted)', marginTop: '4px' }}>{viewingEnrollment.enrolledDate}</div>
               </div>
             </div>
 
-            <div style={{ background: '#f8fafc', borderRadius: '14px', border: '1px solid #e2e8f0', padding: '16px', display: 'flex', flexDirection: 'column', gap: '10px', fontSize: '13px' }}>
+            <div style={{ background: 'var(--bg-glass)', borderRadius: '14px', border: '1px solid var(--bg-glass-border)', padding: '16px', display: 'flex', flexDirection: 'column', gap: '10px', fontSize: '13px' }}>
               <div>
-                <span style={{ color: '#64748b', fontSize: '11px', fontWeight: 500 }}>EMAIL ADDRESS:</span>
-                <div style={{ fontWeight: 500, color: '#0f172a' }}>{viewingEnrollment.email}</div>
+                <span style={{ color: 'var(--text-muted)', fontSize: '11px', fontWeight: 500 }}>EMAIL ADDRESS:</span>
+                <div style={{ fontWeight: 500, color: 'var(--text-primary)' }}>{viewingEnrollment.email}</div>
               </div>
               <div>
-                <span style={{ color: '#64748b', fontSize: '11px', fontWeight: 500 }}>PHONE NUMBER:</span>
-                <div style={{ fontWeight: 500, color: '#0f172a' }}>{viewingEnrollment.phone}</div>
+                <span style={{ color: 'var(--text-muted)', fontSize: '11px', fontWeight: 500 }}>PHONE NUMBER:</span>
+                <div style={{ fontWeight: 500, color: 'var(--text-primary)' }}>{viewingEnrollment.phone}</div>
               </div>
               <div>
-                <span style={{ color: '#64748b', fontSize: '11px', fontWeight: 500 }}>COMPETITION:</span>
-                <div style={{ fontWeight: 500, color: '#0f172a' }}>{viewingEnrollment.competition}</div>
+                <span style={{ color: 'var(--text-muted)', fontSize: '11px', fontWeight: 500 }}>COMPETITION:</span>
+                <div style={{ fontWeight: 500, color: 'var(--text-primary)' }}>{viewingEnrollment.competition}</div>
               </div>
               <div>
-                <span style={{ color: '#64748b', fontSize: '11px', fontWeight: 500 }}>BATCH TIMING:</span>
-                <div style={{ fontWeight: 500, color: '#0f172a' }}>{viewingEnrollment.batch || 'Batch A - Morning'}</div>
+                <span style={{ color: 'var(--text-muted)', fontSize: '11px', fontWeight: 500 }}>BATCH TIMING:</span>
+                <div style={{ fontWeight: 500, color: 'var(--text-primary)' }}>{viewingEnrollment.batch || 'Batch A - Morning'}</div>
               </div>
             </div>
 
@@ -1118,31 +1118,31 @@ export default function EnrollmentManager() {
           background: 'rgba(15, 23, 42, 0.75)', backdropFilter: 'blur(8px)',
           display: 'flex', justifyContent: 'center', alignItems: 'center', padding: '20px' }} onClick={() => setShowImportModal(false)}>
           <div onClick={e => e.stopPropagation()} style={{
-            maxWidth: '480px', width: '100%', background: '#ffffff', borderRadius: '24px',
-            border: '1px solid #e2e8f0', padding: '28px', boxShadow: '0 25px 50px rgba(0,0,0,0.2)' }}>
+            maxWidth: '480px', width: '100%', background: 'var(--bg-card)', borderRadius: '24px',
+            border: '1px solid var(--bg-glass-border)', padding: '28px', boxShadow: '0 25px 50px rgba(0,0,0,0.2)' }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '18px' }}>
-              <h3 style={{ fontSize: '18px', fontWeight: 600, margin: 0, color: '#0f172a' }}> Import Enrollments CSV
+              <h3 style={{ fontSize: '18px', fontWeight: 600, margin: 0, color: 'var(--text-primary)' }}> Import Enrollments CSV
               </h3>
               <button onClick={() => setShowImportModal(false)} style={{ background: 'none', border: 'none', cursor: 'pointer' }}><FiX size={18} /></button>
             </div>
 
-            <p style={{ fontSize: '13px', color: '#64748b', margin: '0 0 16px 0' }}> Upload a .csv file containing student enrollment records with columns: <strong>Name, Email, Phone, Competition, Batch</strong>.
+            <p style={{ fontSize: '13px', color: 'var(--text-muted)', margin: '0 0 16px 0' }}> Upload a .csv file containing student enrollment records with columns: <strong>Name, Email, Phone, Competition, Batch</strong>.
             </p>
 
             <div style={{
-              border: '2px dashed #cbd5e1', borderRadius: '14px', padding: '32px 20px',
-              textAlign: 'center', background: '#f8fafc', cursor: 'pointer' }}>
+              border: '2px dashed var(--bg-glass-border)', borderRadius: '14px', padding: '32px 20px',
+              textAlign: 'center', background: 'var(--bg-glass)', cursor: 'pointer' }}>
               <FiDownload size={28} style={{ color: '#2563eb', marginBottom: '8px' }} />
-              <div style={{ fontSize: '13px', fontWeight: 500, color: '#0f172a' }}> Click to browse or drop CSV here
+              <div style={{ fontSize: '13px', fontWeight: 500, color: 'var(--text-primary)' }}> Click to browse or drop CSV here
               </div>
-              <div style={{ fontSize: '11px', color: '#94a3b8', marginTop: '4px' }}> Supports UTF-8 formatted CSV files
+              <div style={{ fontSize: '11px', color: 'var(--text-muted)', marginTop: '4px' }}> Supports UTF-8 formatted CSV files
               </div>
             </div>
 
             <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '10px', marginTop: '20px' }}>
               <button
                 type="button" onClick={() => setShowImportModal(false)}
-                style={{ padding: '8px 16px', borderRadius: '8px', border: '1px solid #cbd5e1', background: '#fff', fontSize: '12px', fontWeight: 500, cursor: 'pointer' }}
+                style={{ padding: '8px 16px', borderRadius: '8px', border: '1px solid var(--bg-glass-border)', background: 'var(--bg-card)', fontSize: '12px', fontWeight: 500, cursor: 'pointer' }}
               > Cancel
               </button>
               <button

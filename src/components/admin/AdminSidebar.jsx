@@ -15,7 +15,6 @@ import {
   FiLayers,
   FiLink,
   FiPlay,
-  FiRadio,
   FiSettings,
   FiShield,
   FiUsers,
@@ -81,13 +80,6 @@ const NAV_GROUPS = [
     label: 'Tournaments',
     icon: FiAward,
     to: '/admin/tournaments',
-  },
-  {
-    id: 'live',
-    label: 'Live Matches',
-    icon: FiRadio,
-    to: '/live/dashboard',
-    showLiveDot: true,
   },
   {
     id: 'events',

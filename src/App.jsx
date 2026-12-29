@@ -16,7 +16,6 @@ const Results = lazy(() => import('./pages/Results'));
 const Practice = lazy(() => import('./pages/Practice'));
 const Playground = lazy(() => import('./pages/Playground'));
 const LiveViewer = lazy(() => import('./pages/LiveViewer'));
-const LiveDashboard = lazy(() => import('./pages/LiveDashboard'));
 const Winners = lazy(() => import('./pages/Winners'));
 const AboutDeveloper = lazy(() => import('./pages/AboutDeveloper'));
 const Enroll = lazy(() => import('./pages/Enroll'));
@@ -130,7 +129,7 @@ export default function App() {
         <Route path="/playground" element={<Playground />} />
         <Route path="/live" element={<LiveViewer />} />
         <Route path="/live/:compId" element={<LiveViewer />} />
-        <Route path="/live/dashboard" element={<LiveDashboard />} />
+        <Route path="/live/dashboard" element={<Navigate to="/live" replace />} />
         <Route path="/leaderboard" element={<Leaderboard />} />
         <Route path="/leaderboard/:compId" element={<Leaderboard />} />
         <Route path="/results/:compId" element={<Results />} />

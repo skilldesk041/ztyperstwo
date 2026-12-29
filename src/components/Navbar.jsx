@@ -370,7 +370,6 @@ export default function Navbar() {
         { to: '/admin/students', icon: <LuUsers size={17} strokeWidth={1.8} />, label: 'Students' },
         { to: '/admin/batches', icon: <LuLayers size={17} strokeWidth={1.8} />, label: 'Batches' },
         { to: '/admin/playground', icon: <LuPlay size={17} strokeWidth={1.8} />, label: 'Playground Control' },
-        { to: '/live/dashboard', icon: <LuActivity size={17} strokeWidth={1.8} />, label: 'Live Dashboard' },
         { to: '/admin/events', icon: <LuCalendar size={17} strokeWidth={1.8} />, label: 'Event Manager' },
         { to: '/admin/winners', icon: <LuTrophy size={17} strokeWidth={1.8} />, label: 'Winner Manager' },
         { to: '/admin/smart-groups', icon: <LuUsers size={17} strokeWidth={1.8} />, label: 'Smart Groups' },
