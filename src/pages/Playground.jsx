@@ -14,13 +14,17 @@ import { RealtimeTelemetryBroadcaster } from '../lib/realtimeManager';
 import { AntiCheatTracker } from '../lib/antiCheatEngine';
 
 import { Link } from 'react-router-dom';
-import { FiZap, FiTarget, FiClock, FiHash, FiDelete, FiAward, FiLogIn, FiRadio, FiLogOut, FiShield, FiWifiOff, FiUser, FiLock, FiEye, FiEyeOff, FiCheckCircle, FiUsers, FiBarChart2, FiArrowRight, FiAlertCircle } from 'react-icons/fi';
+import { FiZap, FiTarget, FiClock, FiHash, FiDelete, FiAward, FiLogIn, FiRadio, FiLogOut, FiShield, FiWifiOff, FiUser, FiLock, FiEye, FiEyeOff, FiUsers, FiBarChart2, FiArrowRight, FiAlertCircle, FiStar, FiSmartphone, FiX } from 'react-icons/fi';
 import AccountDisabled from './AccountDisabled';
+import './PlaygroundLogin.css';
 
 
 const SESSION_DURATION = 60 * 60 * 1000; // 1 hour in ms
 const SESSION_KEY = 'ztypers_student_session';
+const REMEMBER_STUDENT_ID_KEY = 'ztypers_remembered_student_id';
 const PG_BACKUP_PREFIX = 'ztypers_pg_state_';
+// Swap this file at public/playground-hero.jpg whenever you want to use your own photo.
+const PLAYGROUND_HERO_IMAGE = '/playground-hero.jpg';
 
 function getPgBackupKey(studentDocId, roundStartedAt) {
     return `${PG_BACKUP_PREFIX}${studentDocId}_${roundStartedAt}`;
@@ -95,9 +99,15 @@ export default function Playground() {
     }, []);
 
     // Student login
-    const [studentId, setStudentId] = useState('');
+    const [studentId, setStudentId] = useState(() => {
+        try { return localStorage.getItem(REMEMBER_STUDENT_ID_KEY) || ''; } catch { return ''; }
+    });
     const [password, setPassword] = useState('');
     const [showPassword, setShowPassword] = useState(false);
+    const [rememberMe, setRememberMe] = useState(() => {
+        try { return Boolean(localStorage.getItem(REMEMBER_STUDENT_ID_KEY)); } catch { return false; }
+    });
+    const [showForgotNote, setShowForgotNote] = useState(false);
     const [student, setStudent] = useState(null);
     const [deviceToken, setDeviceToken] = useState(null);
     const [loginError, setLoginError] = useState('');
@@ -275,6 +285,10 @@ export default function Playground() {
                 setForceLoginPrompt(true);
             } else if (result.success) {
                 const { student: profile, deviceToken: sessionToken, loginTime: timestamp } = result;
+                try {
+                    if (rememberMe) localStorage.setItem(REMEMBER_STUDENT_ID_KEY, trimmedId);
+                    else localStorage.removeItem(REMEMBER_STUDENT_ID_KEY);
+                } catch { /* ignore storage errors */ }
                 setStudent(profile);
                 setDeviceToken(sessionToken);
                 setLoginTime(timestamp);
@@ -1131,207 +1145,245 @@ export default function Playground() {
         );
     }
 
-    // ---------- LOGIN SCREEN (3-Column Professional Layout — Student ID & Password Only) ----------
+    // ---------- LOGIN SCREEN (Showcase Split Layout with Curved Waves & Swappable Hero Photo) ----------
     if (!student) {
+        const features = [
+            {
+                icon: <FiZap size={19} />,
+                tone: 'pg-fi-purple',
+                title: 'Real-time Typing Competition',
+                desc: 'Test & improve your speed',
+            },
+            {
+                icon: <FiBarChart2 size={19} />,
+                tone: 'pg-fi-blue',
+                title: 'Live Leaderboard & Rankings',
+                desc: 'See your position in real-time',
+            },
+            {
+                icon: <FiTarget size={19} />,
+                tone: 'pg-fi-rose',
+                title: 'Track Speed (WPM) & Accuracy',
+                desc: 'Detailed performance analytics',
+            },
+            {
+                icon: <FiAward size={19} />,
+                tone: 'pg-fi-amber',
+                title: 'Win Badges, Certificates & Rewards',
+                desc: 'Earn, learn and grow',
+            },
+        ];
+
+        const highlightStats = [
+            { icon: <FiUsers size={20} style={{ color: '#0f52e8' }} />, value: '10,000+', label: 'Active Students' },
+            { icon: <FiAward size={20} style={{ color: '#eab308' }} />, value: '500+', label: 'Competitions' },
+            { icon: <FiStar size={20} style={{ color: '#f59e0b', fill: '#f59e0b' }} />, value: '95%', label: 'Student Satisfaction' },
+            { icon: <FiBarChart2 size={20} style={{ color: '#0f52e8' }} />, value: '120 WPM', label: 'Top Speed' },
+        ];
+
         return (
-            <div style={{
-                minHeight: 'calc(100vh - 61px)',
-                background: 'var(--bg-primary)',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                padding: '36px 24px 56px',
-            }}>
-                <div style={{
-                    width: '100%',
-                    maxWidth: '1160px',
-                    display: 'grid',
-                    gridTemplateColumns: 'minmax(0, 1.05fr) minmax(340px, 430px) minmax(0, 0.72fr)',
-                    gap: '32px',
-                    alignItems: 'center',
-                }} className="pg-login-grid">
-                    {/* LEFT COLUMN: Title + Feature Checklist */}
-                    <div className="pg-login-left">
-                        <div style={{
-                            display: 'inline-flex', alignItems: 'center', gap: '7px',
-                            padding: '6px 14px', borderRadius: '999px',
-                            background: 'var(--accent-gradient-light)',
-                            border: '1px solid rgba(37, 99, 235, 0.18)',
-                            color: 'var(--accent-primary)', fontSize: '12.5px', fontWeight: 500,
-                            marginBottom: '20px',
-                        }}>
-                            <FiAward size={14} /> Live Typing Playground
+            <div className="pg-showcase">
+                {/* Easily swappable hero background photo (replace public/playground-hero.jpg) */}
+                <img
+                    src={PLAYGROUND_HERO_IMAGE}
+                    alt=""
+                    aria-hidden="true"
+                    className="pg-hero-photo"
+                    onError={(e) => { e.currentTarget.style.display = 'none'; }}
+                />
+                <div className="pg-hero-scrim" aria-hidden="true" />
+
+                {/* Left organic white curved S-wave */}
+                <svg className="pg-left-wave" viewBox="0 0 720 820" preserveAspectRatio="none" aria-hidden="true">
+                    <path
+                        className="pg-left-wave-back"
+                        d="M0,0 L560,0 C455,175 435,360 510,560 C555,680 615,760 660,820 L0,820 Z"
+                    />
+                    <path
+                        className="pg-left-wave-front"
+                        d="M0,0 L515,0 C395,180 375,375 455,585 C500,700 545,770 585,820 L0,820 Z"
+                    />
+                </svg>
+
+                {/* Bottom layered royal-blue waves */}
+                <svg className="pg-bottom-wave" viewBox="0 0 1440 220" preserveAspectRatio="none" aria-hidden="true">
+                    <path
+                        className="pg-bottom-wave-1"
+                        d="M0,115 C190,195 390,185 640,145 C920,100 1200,140 1440,55 L1440,220 L0,220 Z"
+                    />
+                    <path
+                        className="pg-bottom-wave-2"
+                        d="M0,145 C220,210 470,195 760,155 C1030,118 1260,155 1440,80 L1440,220 L0,220 Z"
+                    />
+                    <path
+                        className="pg-bottom-wave-3"
+                        d="M0,175 C260,220 560,205 860,170 C1120,140 1300,170 1440,112 L1440,220 L0,220 Z"
+                    />
+                </svg>
+
+                <div className="pg-inner">
+                    {/* LEFT COPY & FEATURES */}
+                    <div className="pg-copy">
+                        <div className="pg-live-pill">
+                            <FiRadio size={15} />
+                            <span>Live Typing Playground</span>
+                            <span className="pg-live-dot" aria-hidden="true" />
                         </div>
 
-                        <h1 style={{
-                            fontFamily: 'var(--font-display)',
-                            fontSize: 'clamp(30px, 3.6vw, 44px)',
-                            fontWeight: 600,
-                            lineHeight: 1.12,
-                            letterSpacing: '-0.025em',
-                            color: 'var(--text-primary)',
-                            margin: '0 0 14px',
-                        }}>
-                            Join the{' '}
-                            <span style={{ color: 'var(--accent-primary)' }}>Typing Playground</span>
+                        <h1 className="pg-title">
+                            Join the <span className="pg-title-accent">Typing</span>
+                            <br />
+                            Playground
                         </h1>
 
-                        <p style={{
-                            color: 'var(--text-secondary)',
-                            fontSize: '15px',
-                            lineHeight: 1.65,
-                            maxWidth: '400px',
-                            margin: '0 0 24px',
-                        }}>
-                            Practice, test your speed, and compete with students in live typing competitions.
+                        <p className="pg-subtitle">
+                            Practice, improve your speed, and compete with students in real-time typing events.
                         </p>
 
-                        <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
-                            {[
-                                'Real-time Typing Competition',
-                                'Live Leaderboard & Rankings',
-                                'Track Speed (WPM) & Accuracy',
-                                'Win Badges, Certificates & Rewards',
-                            ].map((item, idx) => (
-                                <div key={idx} style={{
-                                    display: 'flex', alignItems: 'center', gap: '10px',
-                                    fontSize: '14px', color: 'var(--text-primary)', fontWeight: 400,
-                                }}>
-                                    <span style={{
-                                        width: '20px', height: '20px', borderRadius: '50%', flexShrink: 0,
-                                        background: 'var(--accent-primary)', color: '#fff',
-                                        display: 'inline-flex', alignItems: 'center', justifyContent: 'center',
-                                    }}>
-                                        <FiCheckCircle size={12} />
-                                    </span>
-                                    <span>{item}</span>
+                        <div className="pg-features">
+                            {features.map((item) => (
+                                <div key={item.title} className="pg-feature">
+                                    <div className={`pg-feature-icon ${item.tone}`}>
+                                        {item.icon}
+                                    </div>
+                                    <div className="pg-feature-text">
+                                        <strong>{item.title}</strong>
+                                        <span>{item.desc}</span>
+                                    </div>
                                 </div>
                             ))}
                         </div>
                     </div>
 
-                    {/* CENTER COLUMN: Student ID + Password Login Card */}
-                    <div style={{
-                        width: '100%',
-                        background: 'var(--bg-secondary)',
-                        border: '1px solid var(--bg-glass-border)',
-                        borderRadius: '20px',
-                        padding: '32px 28px',
-                        boxShadow: 'var(--shadow-md)',
-                    }}>
-                        {/* Logo */}
-                        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '10px', marginBottom: '16px' }}>
-                            <span style={{
-                                width: '38px', height: '38px', borderRadius: '10px',
-                                background: 'var(--accent-primary)', color: '#fff',
-                                display: 'inline-flex', alignItems: 'center', justifyContent: 'center',
-                            }}>
-                                <FiZap size={20} />
-                            </span>
-                            <span style={{ fontFamily: 'var(--font-display)', fontSize: '21px', fontWeight: 600, color: 'var(--text-primary)' }}>
-                                Z Typers
-                            </span>
+                    {/* RIGHT FLOATING LOGIN CARD */}
+                    <div className="pg-card">
+                        <div className="pg-card-brand">
+                            <div className="pg-brand-mark" aria-hidden="true">Z</div>
+                            <div className="pg-brand-text">
+                                <strong>Z Typers</strong>
+                                <span>Typing Master</span>
+                            </div>
                         </div>
 
-                        <div style={{ textAlign: 'center', marginBottom: '24px' }}>
-                            <h2 style={{ fontFamily: 'var(--font-display)', fontSize: '22px', fontWeight: 600, margin: 0, color: 'var(--text-primary)' }}>
-                                Playground <span style={{ color: 'var(--accent-primary)' }}>Login</span>
+                        <div className="pg-card-head">
+                            <h2>
+                                Playground <span>Login</span>
                             </h2>
-                            <p style={{ color: 'var(--text-secondary)', marginTop: '6px', fontSize: '13.5px', lineHeight: 1.5 }}>
+                            <p>
                                 Enter your Student ID and Password to join the live typing arena.
                             </p>
                         </div>
 
                         {loginError && (
-                            <div style={{
-                                display: 'flex', alignItems: 'flex-start', gap: '8px',
-                                padding: '11px 13px', borderRadius: '10px', marginBottom: '16px',
-                                background: 'rgba(220,38,38,0.08)', border: '1px solid rgba(220,38,38,0.28)',
-                                color: 'var(--accent-danger)', fontSize: '13px', fontWeight: 500,
-                            }}>
+                            <div className="pg-alert pg-alert-error" role="alert">
                                 <FiAlertCircle size={15} style={{ flexShrink: 0, marginTop: '2px' }} />
                                 <span>{loginError}</span>
                             </div>
                         )}
 
-                        <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
-                            {/* Student ID */}
+                        {showForgotNote && (
+                            <div className="pg-alert pg-alert-info" role="status">
+                                <span>
+                                    Password resets are managed by your institute admin. Please contact your instructor to reset your Student ID password.
+                                </span>
+                                <button
+                                    type="button"
+                                    className="pg-alert-close"
+                                    aria-label="Dismiss password help"
+                                    onClick={() => setShowForgotNote(false)}
+                                >
+                                    <FiX size={15} />
+                                </button>
+                            </div>
+                        )}
+
+                        <div className="pg-form">
                             <div>
-                                <label style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '13px', fontWeight: 500, color: 'var(--text-primary)', marginBottom: '7px' }}>
-                                    <FiUser size={14} style={{ color: 'var(--text-secondary)' }} /> Student ID
+                                <label className="pg-label" htmlFor="pg-student-id">
+                                    <FiUser size={14} /> Student ID
                                 </label>
-                                <div style={{ position: 'relative' }}>
-                                    <FiUser size={15} style={{ position: 'absolute', left: '14px', top: '50%', transform: 'translateY(-50%)', color: 'var(--text-muted)' }} />
+                                <div className="pg-input-wrap">
+                                    <FiUser size={15} className="pg-input-icon" />
                                     <input
+                                        id="pg-student-id"
                                         type="text"
-                                        className="input"
+                                        className="pg-input pg-input-mono"
                                         placeholder="e.g., ZT1234"
                                         value={studentId}
+                                        autoComplete="username"
                                         onChange={e => {
                                             if (!studentId && e.target.value) prepareLogin();
                                             setStudentId(e.target.value);
                                         }}
                                         onKeyDown={e => e.key === 'Enter' && handleLogin()}
-                                        style={{ paddingLeft: '40px', height: '44px', borderRadius: '10px', fontFamily: 'var(--font-mono)' }}
                                     />
                                 </div>
                             </div>
 
-                            {/* Password */}
                             <div>
-                                <label style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '13px', fontWeight: 500, color: 'var(--text-primary)', marginBottom: '7px' }}>
-                                    <FiLock size={14} style={{ color: 'var(--text-secondary)' }} /> Password
+                                <label className="pg-label" htmlFor="pg-student-password">
+                                    <FiLock size={14} /> Password
                                 </label>
-                                <div style={{ position: 'relative' }}>
-                                    <FiLock size={15} style={{ position: 'absolute', left: '14px', top: '50%', transform: 'translateY(-50%)', color: 'var(--text-muted)' }} />
+                                <div className="pg-input-wrap">
+                                    <FiLock size={15} className="pg-input-icon" />
                                     <input
+                                        id="pg-student-password"
                                         type={showPassword ? 'text' : 'password'}
-                                        className="input"
+                                        className="pg-input pg-input-pass"
                                         placeholder="Enter your password"
                                         value={password}
+                                        autoComplete="current-password"
                                         onChange={e => setPassword(e.target.value)}
                                         onKeyDown={e => e.key === 'Enter' && handleLogin()}
-                                        style={{ paddingLeft: '40px', paddingRight: '42px', height: '44px', borderRadius: '10px' }}
                                     />
                                     <button
                                         type="button"
+                                        className="pg-eye-btn"
                                         onClick={() => setShowPassword(v => !v)}
                                         aria-label={showPassword ? 'Hide password' : 'Show password'}
-                                        style={{
-                                            position: 'absolute', right: '10px', top: '50%', transform: 'translateY(-50%)',
-                                            background: 'none', border: 'none', color: 'var(--text-muted)', cursor: 'pointer',
-                                            display: 'flex', padding: '4px',
-                                        }}
                                     >
                                         {showPassword ? <FiEyeOff size={16} /> : <FiEye size={16} />}
                                     </button>
                                 </div>
                             </div>
 
+                            <div className="pg-form-row">
+                                <label className="pg-remember">
+                                    <input
+                                        type="checkbox"
+                                        checked={rememberMe}
+                                        onChange={(e) => setRememberMe(e.target.checked)}
+                                    />
+                                    <span>Remember me</span>
+                                </label>
+                                <button
+                                    type="button"
+                                    className="pg-forgot-btn"
+                                    onClick={() => setShowForgotNote(v => !v)}
+                                >
+                                    Forgot Password?
+                                </button>
+                            </div>
+
                             <button
                                 type="button"
                                 onClick={() => handleLogin()}
-                                className="btn btn-primary"
+                                className="pg-submit"
                                 disabled={loggingIn || !studentId || !password}
-                                style={{ width: '100%', height: '46px', borderRadius: '10px', fontSize: '14.5px', marginTop: '4px' }}
                             >
-                                {loggingIn ? 'Logging in...' : <><FiLogIn size={16} /> Join Playground</>}
+                                {loggingIn ? 'Logging in...' : <><FiLogIn size={17} /> Join Playground</>}
                             </button>
                         </div>
 
-                        {/* Force Login Prompt */}
                         {forceLoginPrompt && (
-                            <div style={{
-                                marginTop: '16px', padding: '14px', borderRadius: '12px',
-                                background: 'rgba(217,119,6,0.08)', border: '1px solid rgba(217,119,6,0.28)',
-                            }}>
-                                <div style={{ fontWeight: 500, fontSize: '13.5px', color: 'var(--accent-warning)', marginBottom: '6px' }}>
+                            <div className="pg-force-box">
+                                <div className="pg-force-title">
                                     Already Logged In on Another Device
                                 </div>
-                                <p style={{ fontSize: '12.5px', color: 'var(--text-secondary)', marginBottom: '12px', lineHeight: 1.5 }}>
+                                <p>
                                     Continuing will log out the session on your other device.
                                 </p>
-                                <div style={{ display: 'flex', gap: '8px' }}>
+                                <div className="pg-force-actions">
                                     <button type="button" disabled={loggingIn} onClick={() => handleLogin(true)} className="btn btn-primary btn-sm" style={{ flex: 1 }}>
                                         {loggingIn ? 'Logging in...' : 'Login Here'}
                                     </button>
@@ -1342,66 +1394,47 @@ export default function Playground() {
                             </div>
                         )}
 
-                        <div style={{
-                            textAlign: 'center', marginTop: '20px', paddingTop: '16px',
-                            borderTop: '1px solid var(--bg-glass-border)',
-                            fontSize: '13px', color: 'var(--text-secondary)',
-                        }}>
-                            New here?{' '}
-                            <Link to="/enroll" style={{ color: 'var(--accent-primary)', textDecoration: 'none', fontWeight: 500, display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
-                                Enroll Now <FiArrowRight size={13} />
+                        <div className="pg-divider">
+                            <span>OR</span>
+                        </div>
+
+                        <Link to="/download" className="pg-qr-card" title="Open Mobile App Download page">
+                            <div className="pg-qr-lead-icon">
+                                <FiSmartphone size={26} />
+                            </div>
+                            <div className="pg-qr-copy">
+                                <strong>Get Mobile App</strong>
+                                <span>Scan QR to open Z Typers on your phone</span>
+                            </div>
+                            <div className="pg-qr-frame">
+                                <span className="pg-qr-corner pg-qr-tl" />
+                                <span className="pg-qr-corner pg-qr-tr" />
+                                <span className="pg-qr-corner pg-qr-bl" />
+                                <span className="pg-qr-corner pg-qr-br" />
+                                <img src="/download-qr.svg" alt="Z Typers mobile app QR code" />
+                                <span className="pg-qr-center-z" aria-hidden="true">Z</span>
+                            </div>
+                        </Link>
+
+                        <div className="pg-card-footer">
+                            New here?
+                            <Link to="/enroll">
+                                Enroll Now <FiArrowRight size={14} />
                             </Link>
                         </div>
                     </div>
 
-                    {/* RIGHT COLUMN: 3 Clean Stat Cards */}
-                    <div className="pg-login-stats" style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
-                        {[
-                            { icon: <FiUsers size={19} />, value: '10,000+', label: 'Active Students', color: 'var(--accent-primary)' },
-                            { icon: <FiAward size={19} />, value: '500+', label: 'Competitions', color: 'var(--rank-gold)' },
-                            { icon: <FiBarChart2 size={19} />, value: '95%', label: 'Student Satisfaction', color: 'var(--accent-success)' },
-                        ].map((s, i) => (
-                            <div key={i} style={{
-                                display: 'flex', alignItems: 'center', gap: '14px',
-                                padding: '18px 20px',
-                                background: 'var(--bg-secondary)',
-                                border: '1px solid var(--bg-glass-border)',
-                                borderRadius: '14px',
-                                boxShadow: 'var(--shadow-sm)',
-                            }}>
-                                <div style={{
-                                    width: '42px', height: '42px', borderRadius: '10px', flexShrink: 0,
-                                    background: 'var(--bg-input)', color: s.color,
-                                    display: 'flex', alignItems: 'center', justifyContent: 'center',
-                                }}>
-                                    {s.icon}
-                                </div>
-                                <div>
-                                    <div style={{ fontFamily: 'var(--font-display)', fontSize: '20px', fontWeight: 600, color: 'var(--text-primary)', lineHeight: 1.2 }}>
-                                        {s.value}
-                                    </div>
-                                    <div style={{ fontSize: '12.5px', color: 'var(--text-muted)', marginTop: '2px' }}>
-                                        {s.label}
-                                    </div>
-                                </div>
+                    {/* BOTTOM-LEFT GLASS STATS BAR */}
+                    <div className="pg-stats-bar">
+                        {highlightStats.map((s) => (
+                            <div key={s.label} className="pg-stat-item">
+                                <span className="pg-stat-icon">{s.icon}</span>
+                                <strong>{s.value}</strong>
+                                <small>{s.label}</small>
                             </div>
                         ))}
                     </div>
                 </div>
-
-                <style>{`
-                    @media (max-width: 1024px) {
-                        .pg-login-grid {
-                            grid-template-columns: 1fr !important;
-                            max-width: 440px !important;
-                            gap: 24px !important;
-                        }
-                        .pg-login-left { text-align: center; }
-                        .pg-login-left p { margin-left: auto; margin-right: auto; }
-                        .pg-login-left > div:last-child { align-items: flex-start; max-width: 300px; margin: 0 auto; }
-                        .pg-login-stats { display: grid !important; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)) !important; }
-                    }
-                `}</style>
             </div>
         );
     }
