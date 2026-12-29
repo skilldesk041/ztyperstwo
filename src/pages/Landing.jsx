@@ -307,68 +307,86 @@ export function HomeView({
       </div>
     ),
     events: (
-      <>
+      <div className="zt-events-section">
         {heading('events', 'Ongoing & Upcoming Events')}
-        <div className="zt-flex">
-          {[...upcoming]
-            .sort(
-              (a, b) =>
-                priority(a) - priority(b) ||
-                a.eventDate.localeCompare(b.eventDate),
-            )
-            .slice(0, 3)
-            .map((e) => {
-              const open =
-                ['registration_open', 'published'].includes(e.status) &&
-                (!e.registrationDeadline ||
-                  Date.parse(e.registrationDeadline) > time) &&
-                (!e.registrationOpenAt ||
-                  Date.parse(e.registrationOpenAt) <= time) &&
-                (!Number(e.maxParticipants) ||
-                  Number(e.currentParticipants || 0) <
-                    Number(e.maxParticipants));
-              return (
-                <article className="zt-box" key={e.id}>
-                  {/^https:\/\//.test(e.bannerUrl) && (
-                    <img loading="lazy" alt="" src={e.bannerUrl} />
-                  )}
-                  <h3>{e.title}</h3>
-                  <p>
-                    {e.category || e.difficulty} ·{' '}
-                    {(e.status || 'published').replaceAll('_', ' ')}
-                    <br />
-                    {e.eventDate} {e.eventTime} {e.endDate && ' – ' + e.endDate}
-                  </p>
-                  {e.currentParticipants != null && (
-                    <p>{e.currentParticipants} participants</p>
-                  )}
-                  {e.registrationDeadline && (
-                    <p>
-                      Deadline{' '}
-                      {new Date(e.registrationDeadline).toLocaleString()}
-                    </p>
-                  )}
-                  <Link to={'/events?event=' + encodeURIComponent(e.id)}>
-                    View Details
-                  </Link>
-                  &emsp;
-                  {open &&
-                    button(
-                      '/events?register=' + encodeURIComponent(e.id),
-                      'Register',
-                    )}
-                </article>
-              );
-            })}
-        </div>
-        {!upcoming.length && (
-          <p>
-            Check the events calendar for published dates and registration
-            details.
-          </p>
+        {upcoming.length > 0 ? (
+          <>
+            <div className="zt-flex">
+              {[...upcoming]
+                .sort(
+                  (a, b) =>
+                    priority(a) - priority(b) ||
+                    a.eventDate.localeCompare(b.eventDate),
+                )
+                .slice(0, 3)
+                .map((e) => {
+                  const open =
+                    ['registration_open', 'published'].includes(e.status) &&
+                    (!e.registrationDeadline ||
+                      Date.parse(e.registrationDeadline) > time) &&
+                    (!e.registrationOpenAt ||
+                      Date.parse(e.registrationOpenAt) <= time) &&
+                    (!Number(e.maxParticipants) ||
+                      Number(e.currentParticipants || 0) <
+                        Number(e.maxParticipants));
+                  return (
+                    <article className="zt-box" key={e.id}>
+                      {/^https:\/\//.test(e.bannerUrl) && (
+                        <img loading="lazy" alt="" src={e.bannerUrl} />
+                      )}
+                      <h3>{e.title}</h3>
+                      <p>
+                        {e.category || e.difficulty} ·{' '}
+                        {(e.status || 'published').replaceAll('_', ' ')}
+                        <br />
+                        {e.eventDate} {e.eventTime} {e.endDate && ' – ' + e.endDate}
+                      </p>
+                      {e.currentParticipants != null && (
+                        <p>{e.currentParticipants} participants</p>
+                      )}
+                      {e.registrationDeadline && (
+                        <p>
+                          Deadline{' '}
+                          {new Date(e.registrationDeadline).toLocaleString()}
+                        </p>
+                      )}
+                      <Link to={'/events?event=' + encodeURIComponent(e.id)}>
+                        View Details
+                      </Link>
+                      &emsp;
+                      {open &&
+                        button(
+                          '/events?register=' + encodeURIComponent(e.id),
+                          'Register',
+                        )}
+                    </article>
+                  );
+                })}
+            </div>
+            <div className="zt-events-cta">
+              <Link to="/events" className="zt-btn-outline">
+                <LuCalendar size={15} strokeWidth={1.9} />
+                <span>View All Events</span>
+                <FaArrowRight size={12} />
+              </Link>
+            </div>
+          </>
+        ) : (
+          <div className="zt-events-empty">
+            <span className="zt-panel-icon zt-pi-blue">
+              <LuCalendar size={20} strokeWidth={2} />
+            </span>
+            <p>
+              Check the events calendar for published dates and registration details.
+            </p>
+            <Link to="/events" className="zt-btn-soft">
+              <LuCalendar size={15} strokeWidth={1.9} />
+              <span>View All Events</span>
+              <FaArrowRight size={12} />
+            </Link>
+          </div>
         )}
-        <Link to="/events">View All Events →</Link>
-      </>
+      </div>
     ),
     steps: (
       <>
