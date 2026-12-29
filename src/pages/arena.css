@@ -531,6 +531,12 @@
   display: flex;
   flex-wrap: wrap;
   gap: 6px;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.mode-tabs::-webkit-scrollbar {
+  display: none;
 }
 
 .mode-tabs button {
@@ -576,9 +582,17 @@
   background: var(--paper);
   border: 1px solid var(--line);
   border-radius: 10px;
-  padding: 0 10px;
-  min-height: 36px;
+  padding: 0 12px;
+  min-height: 40px;
   color: var(--muted);
+  box-sizing: border-box;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.search-wrap:focus-within,
+.select-wrap:focus-within {
+  border-color: var(--violet);
+  box-shadow: 0 0 0 3px var(--violet-soft);
 }
 
 .search-wrap input,
@@ -588,9 +602,11 @@
   background: transparent;
   color: var(--ink);
   font: inherit;
-  font-size: 13px;
+  font-size: 13.5px;
   padding: 6px 2px;
+  flex: 1;
   min-width: 110px;
+  width: 100%;
 }
 
 .btn-compact {
@@ -627,6 +643,26 @@
   overflow-x: auto;
   border-radius: 12px;
   border: 1px solid var(--line);
+  scrollbar-width: thin;
+  scrollbar-color: rgba(148, 163, 184, 0.55) transparent;
+}
+
+.arena .board::-webkit-scrollbar {
+  height: 6px;
+  width: 6px;
+}
+
+.arena .board::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.arena .board::-webkit-scrollbar-thumb {
+  background: rgba(148, 163, 184, 0.55);
+  border-radius: 999px;
+}
+
+.arena .board::-webkit-scrollbar-thumb:hover {
+  background: rgba(100, 116, 139, 0.8);
 }
 
 .arena table {
@@ -919,15 +955,35 @@
 
 .activity-list {
   margin-top: 10px;
-  max-height: 220px;
+  max-height: 240px;
   overflow-y: auto;
+  padding-right: 10px;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(148, 163, 184, 0.5) transparent;
+}
+
+.activity-list::-webkit-scrollbar {
+  width: 5px;
+}
+
+.activity-list::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.activity-list::-webkit-scrollbar-thumb {
+  background: rgba(148, 163, 184, 0.5);
+  border-radius: 999px;
+}
+
+.activity-list::-webkit-scrollbar-thumb:hover {
+  background: rgba(100, 116, 139, 0.75);
 }
 
 .activity-row {
   display: flex;
   align-items: center;
   gap: 8px;
-  padding: 8px 0;
+  padding: 9px 0;
   border-top: 1px solid var(--line);
   font-size: 13px;
 }
@@ -940,12 +996,15 @@
 .activity-msg {
   flex: 1;
   min-width: 0;
+  overflow-wrap: break-word;
 }
 
 .activity-row small {
   color: var(--muted);
   font-size: 11.5px;
   white-space: nowrap;
+  flex-shrink: 0;
+  text-align: right;
 }
 
 /* ==================== FOOTER ACTION BAR ==================== */
@@ -958,6 +1017,7 @@
 .arena-footer > * {
   flex: 1 1 180px;
   min-height: 46px;
+  padding: 0 14px;
   border-radius: 12px;
   background: var(--paper);
   border: 1px solid var(--line);
@@ -966,6 +1026,7 @@
   font-size: 14px;
   font-weight: 600;
   text-decoration: none;
+  white-space: nowrap;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -1018,6 +1079,25 @@
   display: flex;
   flex-direction: column;
   gap: 16px;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(148, 163, 184, 0.5) transparent;
+}
+
+.pd-inner::-webkit-scrollbar {
+  width: 6px;
+}
+
+.pd-inner::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.pd-inner::-webkit-scrollbar-thumb {
+  background: rgba(148, 163, 184, 0.5);
+  border-radius: 999px;
+}
+
+.pd-inner::-webkit-scrollbar-thumb:hover {
+  background: rgba(100, 116, 139, 0.75);
 }
 
 .pd-header {
@@ -1368,14 +1448,38 @@
     align-items: stretch;
   }
 
+  .rankings-filter-group {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 8px;
+    width: 100%;
+  }
+
+  .search-wrap,
+  .select-wrap,
+  .rankings-filter-group > select,
+  .rankings-filter-group > button {
+    width: 100%;
+  }
+
   .mode-tabs {
     overflow-x: auto;
     flex-wrap: nowrap;
-    padding-bottom: 4px;
+    padding-bottom: 2px;
+    -webkit-overflow-scrolling: touch;
   }
 
   .mode-tabs button {
     flex-shrink: 0;
+  }
+
+  .activity-row {
+    align-items: flex-start;
+  }
+
+  .activity-row small {
+    font-size: 11px;
+    margin-top: 2px;
   }
 
   /* Keep real horizontal-scrolling TABLE on mobile (just like PC!) */
@@ -1442,9 +1546,21 @@
     flex: 1 1 100%;
   }
 
+  .arena-footer {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+
   .arena-footer > * {
-    flex: 1 1 calc(50% - 6px);
+    flex: unset;
+    width: 100%;
+    min-height: 44px;
+    padding: 0 10px;
     font-size: 13px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
 }
 

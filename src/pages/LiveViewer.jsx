@@ -654,7 +654,7 @@ function Arena({ compId, retry }) {
               </button>
             )}
             <button onClick={() => window.print()}>
-              <FiDownload size={16} /> Download Report (PDF)
+              <FiDownload size={16} /> <span>Download PDF</span>
             </button>
             {final && (
               <button onClick={() => download(ordered)}>
