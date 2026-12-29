@@ -17,3 +17,10 @@
 - Keep `src/lib/realtimeManager.js` respecting the server's minimum write cooldown (`minWriteIntervalMs = 3500`) and avoid permanently silently blocking updates on transient errors.
 - Keep `assets/` and `version.json` excluded from the SPA fallback rewrite in `vercel.json`, and ensure `public/sw.js` never caches `text/html` under `/assets/`.
 - Do not commit untracked temporary debug dump files (`arena-*.json`).
+
+## Firebase Rules & Indexes Deployment
+- The `ztypers-testing` Firebase project belongs to the `vinkalprajapati123@gmail.com` CLI account (not `vinkal93041@gmail.com`).
+- Whenever `firestore.spark.rules` or `firestore.indexes.json` changes, deploy them directly with:
+  ```bash
+  npx --no-install firebase deploy --only firestore:rules,firestore:indexes --project ztypers-testing --account vinkalprajapati123@gmail.com --non-interactive
+  ```
