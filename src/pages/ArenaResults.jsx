@@ -493,52 +493,108 @@ export function Rankings({
           </tbody>
         </table>
       </div>
-      <dialog ref={dialog} onClose={() => open(null)}>
-        <button aria-label="Close" onClick={() => dialog.current.close()}>
-          <FiX />
-        </button>
-        {selected && (
-          <>
-            <h2>
-              #{selected.rank} {name(selected)}
-            </h2>
-            <p>
-              {selected.connection} · {selected.state}
-            </p>
-            <Progress p={selected} />
-            {Object.entries({
-              ...optional,
-              wpm: "Net WPM",
-              accuracy: "Accuracy (%)",
-              typed: "Typed",
-              backspaceCount: "Backspaces",
-              totalKeystrokes: "Keystrokes",
-            }).map(([k, v]) => (
-              <div key={k}>
-                {v} · {value(k === "remaining" ? remaining : selected[k])}
+      <dialog className="participant-dialog" ref={dialog} onClose={() => open(null)}>
+        {selected && (() => {
+          const st = String(selected.state || selected.connection || "Waiting");
+          const stClass = st.toLowerCase().replace(/\s+/g, "-");
+          const elapsedFormatted =
+            elapsed != null && Number.isFinite(Number(elapsed))
+              ? `${String(Math.floor(Number(elapsed) / 60)).padStart(2, "0")}:${String(Math.floor(Number(elapsed) % 60)).padStart(2, "0")}`
+              : "—";
+          const detailStats = [
+            { label: "Net WPM", val: value(selected.wpm), accent: true },
+            { label: "Gross WPM", val: value(selected.grossWpm) },
+            { label: "Accuracy", val: selected.accuracy != null ? `${selected.accuracy}%` : "—" },
+            { label: "Typed", val: Number.isFinite(Number(selected.typed)) ? Number(selected.typed).toLocaleString() : value(selected.typed) },
+            { label: "Correct", val: Number.isFinite(Number(selected.correctChars)) ? Number(selected.correctChars).toLocaleString() : value(selected.correctChars) },
+            { label: "Incorrect", val: Number.isFinite(Number(selected.incorrectChars)) ? Number(selected.incorrectChars).toLocaleString() : value(selected.incorrectChars) },
+            { label: "Backspaces", val: value(selected.backspaceCount) },
+            { label: "Keystrokes", val: value(selected.totalKeystrokes) },
+            { label: "Remaining", val: value(remaining) },
+            { label: "Elapsed", val: elapsedFormatted },
+          ];
+          return (
+            <div className="pd-inner">
+              <div className="pd-header">
+                <div className="pd-identity">
+                  <div className="pd-avatar-wrap">
+                    <Avatar name={name(selected)} seed={selected.id} size={48} />
+                  </div>
+                  <div className="pd-title">
+                    <div className="pd-name-row">
+                      {selected.rank != null && <Medal rank={selected.rank} />}
+                      <h2>{name(selected)}</h2>
+                    </div>
+                    <div className="pd-meta">
+                      <span className="pd-id">ID: {selected.studentId || selected.id}</span>
+                      <span className={"status-pill st-" + stClass}>{st}</span>
+                      <span className={"pd-conn " + (selected.connection === "Connected" ? "is-on" : "is-off")}>
+                        {selected.connection}
+                      </span>
+                    </div>
+                  </div>
+                </div>
+                <button
+                  className="pd-close"
+                  aria-label="Close"
+                  onClick={() => dialog.current.close()}
+                >
+                  <FiX size={18} />
+                </button>
               </div>
-            ))}
-            <p>Elapsed · {elapsed ?? "—"} seconds</p>
-            {historyKey && (
-              <SubmissionReview
-                key={historyKey + selected.id}
-                historyKey={historyKey}
-                organizer={organizer}
-                id={selected.id}
-              />
-            )}
-            <PerformanceChart rows={[selected]} />
-            <button
-              onClick={() => {
-                dialog.current.close();
-                compare(selected.id);
-              }}
-            >
-              Compare participant
-            </button>
-            <button onClick={() => window.print()}>Print report / PDF</button>
-          </>
-        )}
+
+              <div className="pd-progress-card">
+                <div className="pd-progress-head">
+                  <span>Completion Progress</span>
+                  <strong>{selected.progress != null ? `${Math.round(Number(selected.progress))}%` : "—"}</strong>
+                </div>
+                <Progress p={selected} />
+              </div>
+
+              <div className="pd-stats-grid">
+                {detailStats.map((s) => (
+                  <div key={s.label} className={"pd-stat" + (s.accent ? " is-accent" : "")}>
+                    <small>{s.label}</small>
+                    <strong>{s.val}</strong>
+                  </div>
+                ))}
+              </div>
+
+              {historyKey && (
+                <div className="pd-review">
+                  <SubmissionReview
+                    key={historyKey + selected.id}
+                    historyKey={historyKey}
+                    organizer={organizer}
+                    id={selected.id}
+                  />
+                </div>
+              )}
+
+              <div className="pd-chart-wrap">
+                <PerformanceChart rows={[selected]} />
+              </div>
+
+              <div className="pd-actions">
+                <button
+                  className="pd-btn-primary"
+                  onClick={() => {
+                    dialog.current.close();
+                    compare(selected.id);
+                  }}
+                >
+                  Compare Participant
+                </button>
+                <button
+                  className="pd-btn-secondary"
+                  onClick={() => window.print()}
+                >
+                  Print Report / PDF
+                </button>
+              </div>
+            </div>
+          );
+        })()}
       </dialog>
     </section>
   );
