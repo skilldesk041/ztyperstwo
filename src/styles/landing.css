@@ -411,9 +411,7 @@
   transition: transform 0.16s ease, box-shadow 0.16s ease, border-color 0.16s ease;
 }
 .zt-steps a:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 10px 26px rgba(37, 99, 235, 0.09);
-  border-color: color-mix(in srgb, var(--tone, #2563eb) 38%, var(--line));
+  background: #f8fafc;
 }
 .zt-steps .zt-step-icon {
   width: 68px;
@@ -558,11 +556,22 @@ body:has(.zt #live) .navbar a[href='/live']:after {
   background: #ef1741;
 }
 @media (max-width: 1280px) {
-  .navbar .navbar-desktop {
-    display: none !important;
+  .navbar {
+    padding-left: max(16px, env(safe-area-inset-left, 0px));
+    padding-right: max(16px, env(safe-area-inset-right, 0px));
+    gap: 8px;
   }
-  .navbar .navbar-mobile {
-    display: flex !important;
+  .navbar .navbar-desktop {
+    gap: 2px;
+  }
+  .navbar .navbar-desktop .nav-link {
+    padding: 6px 6px;
+    gap: 4px;
+    font-size: 12.5px;
+  }
+  .navbar .navbar-desktop .nav-link:has(.nav-text) svg {
+    width: 14px;
+    height: 14px;
   }
   .zt-phone {
     display: none;
@@ -685,13 +694,13 @@ body:has(.zt #live) .navbar a[href='/live']:after {
 }
 @media (prefers-reduced-motion: no-preference) {
   .zt :is(.zt-btn, .zt-card, article) {
-    transition:
-      transform 0.18s,
-      box-shadow 0.18s;
+    transition: background-color 0.15s ease;
   }
-  .zt :is(.zt-btn, .zt-card, article):hover {
-    transform: translateY(-3px);
-    box-shadow: 0 8px 18px #0948c222;
+  .zt :is(.zt-card, article):hover {
+    background-color: #f8fafc;
+  }
+  .zt-btn:hover {
+    filter: brightness(0.95);
   }
   .zt details[open] p,
   .zt-copy {
@@ -1230,6 +1239,48 @@ body:has(.zt-hero),
   .zt-inst-actions {
     min-width: 0;
     width: 100%;
+  }
+
+  .zt-band {
+    flex-direction: column !important;
+    align-items: center !important;
+    text-align: center !important;
+    padding: 24px 18px !important;
+    gap: 12px !important;
+  }
+
+  .zt-band > div {
+    width: 100%;
+    text-align: center;
+  }
+
+  .zt-band .zt-checks,
+  .zt-band ul {
+    justify-content: center;
+    text-align: center;
+  }
+
+  .zt-band .zt-btn {
+    width: 100% !important;
+    min-height: 44px;
+    justify-content: center !important;
+    text-align: center;
+  }
+
+  .zt-band .zt-platforms,
+  .zt-band .zt-icons,
+  .zt-band .zt-os {
+    display: flex !important;
+    justify-content: center !important;
+    align-items: center !important;
+    width: 100%;
+    margin-top: 12px;
+  }
+
+  .zt-band small {
+    display: block;
+    line-height: 1.7;
+    text-align: center;
   }
 }
 

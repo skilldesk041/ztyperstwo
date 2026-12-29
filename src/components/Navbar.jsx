@@ -5,7 +5,7 @@ import { useStudentAuth } from '../context/StudentAuthContext';
 import { useTheme } from '../context/ThemeContext';
 import {
     LuHouse, LuTrophy, LuChartColumn, LuLogOut, LuLogIn, LuSettings, LuKeyboard,
-    LuRadio, LuSun, LuMoon, LuMenu, LuX, LuUsers, LuPlay, LuUserPlus,
+    LuRadio, LuSun, LuMoon, LuX, LuUsers, LuPlay, LuUserPlus,
     LuLayers, LuClipboardList, LuActivity, LuCalendar, LuUser, LuFileText,
     LuShieldCheck, LuChevronDown, LuDownload, LuCodeXml, LuWallet, LuQrCode
 } from 'react-icons/lu';
@@ -452,8 +452,32 @@ export default function Navbar() {
                     <button type="button" onClick={toggleTheme} className="theme-toggle" aria-label={isDark ? 'Switch to light mode' : 'Switch to dark mode'}>
                         {isDark ? <LuSun size={17} strokeWidth={1.8} /> : <LuMoon size={17} strokeWidth={1.8} />}
                     </button>
-                    <button type="button" onClick={() => setSidebarOpen(true)} className="btn-icon" aria-label="Open navigation menu" style={{ border: 'none' }}>
-                        <LuMenu size={22} strokeWidth={1.8} />
+                    <button
+                        type="button"
+                        onClick={() => setSidebarOpen(true)}
+                        aria-label="Open navigation menu"
+                        title="Menu"
+                        style={{
+                            width: '38px',
+                            height: '38px',
+                            padding: 0,
+                            borderRadius: '10px',
+                            border: '1px solid var(--bg-glass-border)',
+                            background: 'var(--bg-secondary)',
+                            color: 'var(--text-primary)',
+                            display: 'inline-flex',
+                            alignItems: 'center',
+                            justifyContent: 'center',
+                            cursor: 'pointer',
+                            boxShadow: '0 1px 2px rgba(15, 23, 42, 0.05)',
+                            flexShrink: 0,
+                        }}
+                    >
+                        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                            <rect x="4" y="6" width="16" height="2.2" rx="1.1" fill="currentColor" />
+                            <rect x="7" y="11" width="13" height="2.2" rx="1.1" fill="currentColor" />
+                            <rect x="4" y="16" width="16" height="2.2" rx="1.1" fill="currentColor" />
+                        </svg>
                     </button>
                 </div>
             </nav>
