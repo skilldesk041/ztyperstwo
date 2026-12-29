@@ -1,4 +1,5 @@
-import { useState, useEffect, useRef, useCallback } from 'react';
+import { useArenaCheckpoint } from '../hooks/useArenaCheckpoint';
+import { useEffectEvent, useState, useEffect, useRef, useCallback } from 'react';
 import { doc, setDoc, onSnapshot, collection, getDoc, deleteDoc, query, where, serverTimestamp } from 'firebase/firestore';
 import { signInAnonymously, signInWithCustomToken, signOut } from 'firebase/auth';
 import { httpsCallable } from 'firebase/functions';
@@ -8,17 +9,58 @@ const usePlaygroundFunctions = import.meta.env.MODE === 'emulator' ||
     (import.meta.env.DEV && import.meta.env.VITE_USE_FIREBASE_EMULATOR === 'true');
 import { calculateWPM, calculateAccuracy, calculateFinalScore, formatTime } from '../lib/ranking';
 import { useCompetitionClock } from '../hooks/useCompetitionClock';
-import { calculateAuthoritativeTimer, calculateDeadlineTimer, calculateCountdownRemaining, toEpochMilliseconds } from '../lib/serverTimer';
+import { calculateDeadlineTimer, calculateCountdownRemaining, toEpochMilliseconds } from '../lib/serverTimer';
 import { RealtimeTelemetryBroadcaster } from '../lib/realtimeManager';
 import { AntiCheatTracker } from '../lib/antiCheatEngine';
-import { blockCopyPaste } from '../lib/antiCheat';
+
 import { Link } from 'react-router-dom';
 import { FiZap, FiTarget, FiClock, FiHash, FiDelete, FiAward, FiLogIn, FiRadio, FiLogOut, FiShield, FiWifiOff, FiUser, FiLock, FiEye, FiEyeOff, FiCheckCircle, FiUsers, FiBarChart2, FiArrowRight, FiAlertCircle } from 'react-icons/fi';
 import AccountDisabled from './AccountDisabled';
-import { checkNewBadges, getBadge } from '../lib/achievements';
+
 
 const SESSION_DURATION = 60 * 60 * 1000; // 1 hour in ms
 const SESSION_KEY = 'ztypers_student_session';
+const PG_BACKUP_PREFIX = 'ztypers_pg_state_';
+
+function getPgBackupKey(studentDocId, roundStartedAt) {
+    return `${PG_BACKUP_PREFIX}${studentDocId}_${roundStartedAt}`;
+}
+
+function clearStudentPgBackups(studentDocId) {
+    if (!studentDocId || typeof localStorage === 'undefined') return;
+    try {
+        const prefix = `${PG_BACKUP_PREFIX}${studentDocId}_`;
+        for (let i = localStorage.length - 1; i >= 0; i--) {
+            const k = localStorage.key(i);
+            if (k && k.startsWith(prefix)) localStorage.removeItem(k);
+        }
+    } catch { /* ignore storage errors */ }
+}
+
+function rebuildFromTypedText(para, typedText) {
+    const p = para || '';
+    const t = typeof typedText === 'string' ? typedText.slice(0, p.length) : '';
+    const states = p.split('').map(() => 'pending');
+    let correct = 0;
+    let wrong = 0;
+    for (let i = 0; i < t.length; i++) {
+        if (t[i] === p[i]) {
+            states[i] = 'correct';
+            correct += 1;
+        } else {
+            states[i] = 'incorrect';
+            wrong += 1;
+        }
+    }
+    return {
+        typedText: t,
+        charStates: states,
+        charIndex: t.length,
+        correctChars: correct,
+        mistakes: wrong,
+        totalTyped: t.length,
+    };
+}
 
 let pendingIdentity;
 function prepareIdentity() {
@@ -38,7 +80,7 @@ export default function Playground() {
     const broadcasterRef = useRef(null);
     const resultsRef = useRef(null);
     const hasAutoScrolledRef = useRef(false);
-    const [isOnline, setIsOnline] = useState(typeof navigator !== 'undefined' ? navigator.onLine : true);
+    const [, setIsOnline] = useState(typeof navigator !== 'undefined' ? navigator.onLine : true);
 
     // Network status listener
     useEffect(() => {
@@ -63,12 +105,18 @@ export default function Playground() {
     const [loginTime, setLoginTime] = useState(null);
     const [sessionTimeLeft, setSessionTimeLeft] = useState(SESSION_DURATION);
     const [disabledStudent, setDisabledStudent] = useState(null);
-    const [newBadges, setNewBadges] = useState([]);
+
     const [forceLoginPrompt, setForceLoginPrompt] = useState(false);
 
     // Admin settings (from Firestore)
     const [settings, setSettings] = useState(null);
     const currentRoundRef = useRef(null);
+    const restoredRoundRef = useRef(null);
+    const restoringRef = useRef(false);
+    const hasSubmittedFinishRef = useRef(null);
+    const joinedAtRef = useRef(null);
+    const typedTextRef = useRef('');
+    const saveSnapshotNowRef = useRef(null);
     const [roundStarted, setRoundStarted] = useState(null);
     const { now: serverNow, ready: clockReady } = useCompetitionClock(student ? 'playground' : null, settings?.status);
 
@@ -90,7 +138,7 @@ export default function Playground() {
     const [accuracy, setAccuracy] = useState(100);
     const [correctChars, setCorrectChars] = useState(0);
     const [totalTyped, setTotalTyped] = useState(0);
-    const [correctWords, setCorrectWords] = useState(0);
+    const [, setCorrectWords] = useState(0);
     const [mistakes, setMistakes] = useState(0);
     const [backspaceCount, setBackspaceCount] = useState(0);
     const [score, setScore] = useState(0);
@@ -99,6 +147,7 @@ export default function Playground() {
     const [participants, setParticipants] = useState([]);
 
     // Initialize telemetry broadcaster for student (2s throttle with retry for reliable live presence)
+    const endSession = useEffectEvent((clean) => handleLogout(clean));
     useEffect(() => {
         if (!student?.id) return;
         broadcasterRef.current = new RealtimeTelemetryBroadcaster(student.id, 5000);
@@ -143,17 +192,17 @@ export default function Playground() {
             if (!snap.exists()) {
                 // Session was revoked or deleted by admin
                 alert('Your session has expired or was revoked. Please log in again.');
-                handleLogout(false);
+                endSession(false);
             } else {
                 const ses = snap.data();
                 if (ses.deviceToken && ses.deviceToken !== deviceToken) {
                     // Another device logged in — immediately log out this old device
                     alert('Your account was logged in from another device. You have been logged out.');
-                    handleLogout(false);
+                    endSession(false);
                 }
             }
         }, error => {
-            if (error.code === 'permission-denied') handleLogout(false);
+            if (error.code === 'permission-denied') endSession(false);
         });
 
         return () => unsub();
@@ -168,7 +217,7 @@ export default function Playground() {
             setSessionTimeLeft(remaining);
             if (remaining <= 0) {
                 // Auto logout
-                handleLogout(true);
+                endSession(true);
             }
         }, 1000);
         return () => clearInterval(interval);
@@ -242,8 +291,12 @@ export default function Playground() {
         setLoggingIn(false);
     };
 
-    // Logout — clean up session
+    // Logout — flush live progress & clean up only auth session (never delete live competition progress)
     const handleLogout = async (cleanDbSession = true) => {
+        try {
+            saveSnapshotNowRef.current?.(true);
+            await broadcasterRef.current?.flush();
+        } catch { /* best-effort flush before logout */ }
         if (cleanDbSession && student?.id) {
             try {
                 await deleteDoc(doc(db, 'student_sessions', student.id));
@@ -251,7 +304,10 @@ export default function Playground() {
         }
         try {
             if (auth.currentUser?.isAnonymous) await signOut(auth);
-        } catch (e) {}
+        } catch { /* Optional operation failed. */ }
+        restoredRoundRef.current = null;
+        currentRoundRef.current = null;
+        hasSubmittedFinishRef.current = null;
         setStudent(null);
         setDeviceToken(null);
         setLoginTime(null);
@@ -331,6 +387,12 @@ export default function Playground() {
             setCountdown(null);
             setTypingActive(false);
             setFinished(false);
+            restoredRoundRef.current = null;
+            currentRoundRef.current = null;
+            hasSubmittedFinishRef.current = null;
+            if (!settings.roundStartedAt && !settings.startedAt) {
+                clearStudentPgBackups(student.id);
+            }
             resetTypingState(settings);
             return;
         }
@@ -338,6 +400,9 @@ export default function Playground() {
         if (settings.status === 'countdown') {
             setFinished(false);
             setTypingActive(false);
+            restoredRoundRef.current = null;
+            currentRoundRef.current = null;
+            hasSubmittedFinishRef.current = null;
             resetTypingState(settings);
             if (!settings.countdownStartedAt) {
                 setCountdown(Number(settings.countdownSeconds) || 10);
@@ -359,10 +424,11 @@ export default function Playground() {
             const parsedStartedAt = toEpochMilliseconds(settings.startedAt);
             const startedAtMs = parsedStartedAt;
             if (!Number.isFinite(startedAtMs)) return;
+            const roundKey = `${student.id}:${settings.startedAt}`;
             const isNewRound = currentRoundRef.current !== startedAtMs;
             if (isNewRound) {
                 currentRoundRef.current = startedAtMs;
-                resetTypingState(settings);
+                hasSubmittedFinishRef.current = null;
             }
             const wait = startedAtMs - serverNow();
             if (wait > 0) {
@@ -397,23 +463,135 @@ export default function Playground() {
 
             if (isEligible) {
                 setShowLateJoinPrompt(false);
-                if (remaining > 0) {
-                    setCountdown(null);
-                    // If student refreshed or late-joined during active competition
-                    if (isNewRound || (!typingActive && !finished)) {
-                        const p = settings.paragraph || '';
-                        if (charStates.length === 0 && p) {
-                            setCharStates(p.split('').map(() => 'pending'));
+                // Restore persisted session ONCE per (student, round) before activating typing or sending telemetry.
+                if (restoredRoundRef.current !== roundKey) {
+                    if (restoringRef.current) return;
+                    restoringRef.current = true;
+                    const para = settings.paragraph || '';
+                    const backupKey = getPgBackupKey(student.id, settings.startedAt);
+                    let cancelled = false;
+
+                    (async () => {
+                        let remoteData = null;
+                        try {
+                            const snap = await getDoc(doc(db, 'playground_participants', student.id));
+                            if (snap.exists() && snap.data()?.roundStartedAt === settings.startedAt) {
+                                remoteData = snap.data();
+                            }
+                        } catch (err) {
+                            console.warn('Could not read saved live session:', err?.message);
                         }
-                        setStartTime(startedAtMs);
-                        setStudentStartTime(serverNow());
-                        setTimeLeft(remaining);
-                        setTypingActive(true);
-                        setFinished(false);
-                        setTimeout(() => typingRef.current?.focus(), 150);
-                    }
-                } else {
-                    // Competition time has already expired
+
+                        let localData = null;
+                        try {
+                            const raw = localStorage.getItem(backupKey);
+                            if (raw) {
+                                const parsed = JSON.parse(raw);
+                                if (parsed?.roundStartedAt === settings.startedAt) {
+                                    localData = parsed;
+                                }
+                            }
+                        } catch { /* ignore malformed backup */ }
+
+                        if (cancelled) return;
+
+                        // Pick whichever persisted snapshot has the most progress (prefer remote on tie)
+                        const remoteTyped = typeof remoteData?.typedText === 'string' ? remoteData.typedText : '';
+                        const localTyped = typeof localData?.typedText === 'string' ? localData.typedText : '';
+                        const best =
+                            (localData && (!remoteData || localTyped.length > remoteTyped.length))
+                                ? localData
+                                : remoteData;
+
+                        const nowCheck = calculateDeadlineTimer(settings.startedAt, settings.duration, settings.endsAt, serverNow());
+                        const remNow = nowCheck.timeLeft;
+
+                        if (best) {
+                            const rebuilt = rebuildFromTypedText(para, best.typedText || '');
+                            typedTextRef.current = rebuilt.typedText;
+                            charStatesRef.current = rebuilt.charStates;
+                            setCharStates(rebuilt.charStates);
+                            setCharIndex(rebuilt.charIndex);
+                            setCorrectChars(rebuilt.correctChars);
+                            setMistakes(rebuilt.mistakes);
+                            setTotalTyped(rebuilt.totalTyped);
+
+                            const restoredBackspaces = Number(best.backspaceCount) || 0;
+                            const restoredStart = Number(best.studentStartTime) || startedAtMs;
+                            const elapsedSec = Math.max(0.5, (serverNow() - restoredStart) / 1000);
+                            const restoredWpm = Number.isFinite(Number(best.wpm)) && Number(best.wpm) > 0
+                                ? Number(best.wpm)
+                                : (rebuilt.totalTyped > 0 ? calculateWPM(rebuilt.correctChars, elapsedSec) : 0);
+                            const restoredAcc = rebuilt.totalTyped > 0
+                                ? calculateAccuracy(rebuilt.correctChars, rebuilt.totalTyped)
+                                : (Number.isFinite(Number(best.accuracy)) ? Number(best.accuracy) : 100);
+                            const restoredScore = calculateFinalScore(restoredWpm, restoredAcc);
+
+                            setBackspaceCount(restoredBackspaces);
+                            setStartTime(startedAtMs);
+                            setStudentStartTime(restoredStart);
+                            setWpm(restoredWpm);
+                            setAccuracy(restoredAcc);
+                            setScore(restoredScore);
+                            joinedAtRef.current = best.joinedAt || new Date().toISOString();
+                            wpmHistoryRef.current = Array.isArray(best.wpmHistory) ? best.wpmHistory : [];
+                            accuracyHistoryRef.current = Array.isArray(best.accuracyHistory) ? best.accuracyHistory : [];
+                            peakWpmRef.current = Number(best.peakWpm) || restoredWpm;
+
+                            liveStatsRef.current = {
+                                correctChars: rebuilt.correctChars,
+                                totalTyped: rebuilt.totalTyped,
+                                mistakes: rebuilt.mistakes,
+                                backspaceCount: restoredBackspaces,
+                                charIndex: rebuilt.charIndex,
+                                studentStartTime: restoredStart,
+                                startTime: startedAtMs,
+                            };
+
+                            const alreadyDone = Boolean(best.finished) || rebuilt.charIndex >= para.length || remNow <= 0;
+                            if (best.finished) {
+                                hasSubmittedFinishRef.current = settings.startedAt;
+                            }
+                            setCountdown(null);
+                            setTimeLeft(alreadyDone ? 0 : remNow);
+                            setFinished(alreadyDone);
+                            setTypingActive(!alreadyDone && remNow > 0);
+                            if (!alreadyDone && remNow > 0) {
+                                setTimeout(() => typingRef.current?.focus(), 150);
+                            }
+                        } else {
+                            // Genuine fresh start for this student in this active round
+                            resetTypingState(settings);
+                            joinedAtRef.current = new Date().toISOString();
+                            setStartTime(startedAtMs);
+                            setStudentStartTime(null);
+                            liveStatsRef.current.startTime = startedAtMs;
+                            liveStatsRef.current.studentStartTime = null;
+                            setCountdown(null);
+                            if (remNow > 0) {
+                                setTimeLeft(remNow);
+                                setFinished(false);
+                                setTypingActive(true);
+                                setTimeout(() => typingRef.current?.focus(), 150);
+                            } else {
+                                setTimeLeft(0);
+                                setTypingActive(false);
+                                setFinished(true);
+                            }
+                        }
+
+                        restoredRoundRef.current = roundKey;
+                        restoringRef.current = false;
+                    })();
+
+                    return () => {
+                        cancelled = true;
+                        restoringRef.current = false;
+                    };
+                }
+
+                // Already restored for this round: keep deadline strictly synced
+                if (remaining <= 0) {
                     setTimeLeft(0);
                     setTypingActive(false);
                     setFinished(true);
@@ -433,7 +611,7 @@ export default function Playground() {
             setFinished(true);
             setTimeLeft(0);
         }
-    }, [settings?.status, settings?.startedAt, settings?.endsAt, settings?.countdownStartedAt, settings?.countdownSeconds, settings?.duration, settings?.paragraph, settings?.selectedStudentIds, student, roundStarted, clockReady, serverNow, loginTime, joinRequestStatus]);
+    }, [settings?.status, settings?.startedAt, settings?.endsAt, settings?.countdownStartedAt, settings?.countdownSeconds, settings?.duration, settings?.paragraph, settings?.selectedStudentIds, student, roundStarted, clockReady, serverNow, loginTime, joinRequestStatus, charStates.length, finished, settings, typingActive]);
 
     // Synchronized Authoritative Server Timer (250ms tick anchored to shared endsAt deadline)
     useEffect(() => {
@@ -466,6 +644,11 @@ export default function Playground() {
     }, [finished]);
 
     const keystrokeLogRef = useRef([]);
+    const checkpointError = useArenaCheckpoint(functions, Boolean(typingActive && clockReady && settings?.roundStartedAt && student?.id && deviceToken),
+        { studentId: student?.id, deviceToken, roundStartedAt: settings?.roundStartedAt }, keystrokeLogRef);
+    useEffect(() => {
+        if (checkpointError) console.error("Checkpoint rejected:", checkpointError);
+    }, [checkpointError]);
     const wpmHistoryRef = useRef([]);
     const accuracyHistoryRef = useRef([]);
     const peakWpmRef = useRef(0);
@@ -501,13 +684,19 @@ export default function Playground() {
 
     // Live stats update & Adaptive Telemetry Broadcaster (stable interval, zero churn on keypress)
     useEffect(() => {
-        if (!typingActive || !student) return;
+        if (!typingActive || !student || settings?.status !== 'active' || !clockReady) return;
+        const startedAtMs = toEpochMilliseconds(settings.startedAt);
+        if (!Number.isFinite(startedAtMs) || serverNow() < startedAtMs) return;
+        const roundKey = `${student.id}:${settings.startedAt}`;
+        if (restoredRoundRef.current !== roundKey) return;
+
         let lastActivity;
         let previousSample = null;
         const sendTelemetry = (forceImmediate = false) => {
             const st = liveStatsRef.current;
-            const sStart = st.studentStartTime || st.startTime || Date.now();
             const nowMs = serverNow();
+            if (nowMs < startedAtMs) return;
+            const sStart = st.studentStartTime || st.startTime || startedAtMs;
             const elapsed = Math.max(0.5, (nowMs - sStart) / 1000);
             const liveWpm = st.totalTyped > 0 ? calculateWPM(st.correctChars, elapsed) : 0;
             const liveAcc = st.totalTyped > 0 ? calculateAccuracy(st.correctChars, st.totalTyped) : 100;
@@ -519,9 +708,9 @@ export default function Playground() {
             const { timeLeft: remSec, deadlineMs } = calculateDeadlineTimer(settings.startedAt, settings.duration, settings.endsAt, nowMs);
 
             // Record WPM velocity sample point
-            const sec = Math.floor((nowMs - st.startTime) / 1000);
+            const sec = Math.max(0, Math.floor((nowMs - startedAtMs) / 1000));
             const progress = Math.min(100, Math.round(st.charIndex / Math.max(1, settings.paragraph.length) * 100));
-            if (!previousSample || sec - previousSample.time >= 3) {
+            if (st.totalTyped > 0 && (!previousSample || sec - previousSample.time >= 3)) {
                 const rollingWpm = previousSample ? calculateWPM(Math.max(0, st.correctChars - previousSample.correctChars), sec - previousSample.time) : null;
                 previousSample = { time: sec, correctChars: st.correctChars };
                 wpmHistoryRef.current.push({ time: sec, wpm: liveWpm, rollingWpm, progress, accuracy: liveAcc, totalTyped: st.totalTyped, mistakes: st.mistakes });
@@ -529,7 +718,7 @@ export default function Playground() {
             }
 
             // Record Accuracy progression sample point
-            if (!accuracyHistoryRef.current.some(p => p.time === sec)) {
+            if (st.totalTyped > 0 && !accuracyHistoryRef.current.some(p => p.time === sec)) {
                 accuracyHistoryRef.current.push({ time: sec, accuracy: liveAcc });
                 if (accuracyHistoryRef.current.length > 600) accuracyHistoryRef.current.shift();
             }
@@ -537,7 +726,7 @@ export default function Playground() {
             if (liveWpm > peakWpmRef.current) peakWpmRef.current = liveWpm;
 
             // Refresh local stats every tick, but publish only changed typing data.
-            const activity = [st.totalTyped, st.backspaceCount, st.charIndex, st.mistakes].join(':');
+            const activity = [st.totalTyped, st.backspaceCount, st.charIndex, st.mistakes, typedTextRef.current.length].join(':');
             if (!forceImmediate && activity === lastActivity) return;
             lastActivity = activity;
             const acReport = antiCheatTrackerRef.current?.getReport(keystrokeLogRef.current, liveWpm);
@@ -550,11 +739,13 @@ export default function Playground() {
                 if (states[i] === 'incorrect') errorIndices.push(i);
             }
 
-            // Compact payload only — never ship huge raw charStates arrays to Firestore
             const payload = {
                 name: student.name,
                 studentId: student.id,
                 instituteId: student.instituteId || '',
+                typedText: typedTextRef.current,
+                studentStartTime: st.studentStartTime || startedAtMs,
+                joinedAt: joinedAtRef.current || new Date().toISOString(),
                 wpm: liveWpm,
                 accuracy: liveAcc,
                 score: liveScore,
@@ -578,27 +769,77 @@ export default function Playground() {
                 antiCheatFlags: acReport?.antiCheatFlags || [],
             };
 
+            // Save compact local backup synchronously for instant refresh/offline recovery
+            try {
+                localStorage.setItem(
+                    getPgBackupKey(student.id, settings.startedAt),
+                    JSON.stringify({
+                        roundStartedAt: settings.startedAt,
+                        typedText: payload.typedText,
+                        studentStartTime: payload.studentStartTime,
+                        joinedAt: payload.joinedAt,
+                        wpm: payload.wpm,
+                        accuracy: payload.accuracy,
+                        score: payload.score,
+                        mistakes: payload.mistakes,
+                        backspaceCount: payload.backspaceCount,
+                        totalTyped: payload.totalTyped,
+                        correctChars: payload.correctChars,
+                        charIndex: payload.charIndex,
+                        wpmHistory: payload.wpmHistory,
+                        accuracyHistory: payload.accuracyHistory,
+                        peakWpm: payload.peakWpm,
+                        finished: false,
+                    }),
+                );
+            } catch { /* ignore quota errors */ }
+
             broadcasterRef.current?.queue(payload, forceImmediate);
         };
 
-        // Immediately send initial heartbeat so student appears Online right away
-        sendTelemetry(true);
+        saveSnapshotNowRef.current = sendTelemetry;
+        const onPageHide = () => {
+            sendTelemetry(true);
+            void broadcasterRef.current?.flush();
+        };
+        const onVisibility = () => {
+            if (document.visibilityState === 'hidden') {
+                sendTelemetry(true);
+                void broadcasterRef.current?.flush();
+            }
+        };
+        window.addEventListener('pagehide', onPageHide);
+        document.addEventListener('visibilitychange', onVisibility);
+
+        // Only send immediate snapshot once restoration is done & student has typed OR is genuinely entering live round
+        if (typedTextRef.current.length > 0 || liveStatsRef.current.totalTyped > 0) {
+            sendTelemetry(false);
+        }
         const interval = setInterval(() => sendTelemetry(false), 700);
         return () => {
             clearInterval(interval);
-            broadcasterRef.current?.cancelPending();
+            window.removeEventListener('pagehide', onPageHide);
+            document.removeEventListener('visibilitychange', onVisibility);
+            // Flush latest unsaved typing before unmounting (e.g. route navigation)
+            if (liveStatsRef.current.totalTyped > 0) {
+                sendTelemetry(true);
+                void broadcasterRef.current?.flush();
+            }
+            saveSnapshotNowRef.current = null;
         };
-    }, [typingActive, student, settings?.paragraph, settings?.startedAt, settings?.duration, settings?.endsAt, serverNow]);
+    }, [typingActive, student, settings?.status, settings?.paragraph, settings?.startedAt, settings?.duration, settings?.endsAt, serverNow, clockReady]);
 
     const antiCheatTrackerRef = useRef(null);
 
-    // Final authoritative stats on finish
-    useEffect(() => {
-        if (!finished || !student) return;
-        const sStart = studentStartTime || startTime || (Date.now() - 60000);
+    // Snapshot final input only once when the round transitions to finished.
+    const finishOnce = useEffectEvent(() => {
+        if (!finished || !student || !settings?.startedAt) return;
+        if (hasSubmittedFinishRef.current === settings.startedAt) return;
+        hasSubmittedFinishRef.current = settings.startedAt;
+        const sStart = studentStartTime || startTime || toEpochMilliseconds(settings.startedAt) || (Date.now() - 60000);
         const elapsed = Math.min(Number(settings?.duration) || 60, Math.max(1, (serverNow() - sStart) / 1000));
-        const localWpm = calculateWPM(correctChars, elapsed);
-        const localAcc = calculateAccuracy(correctChars, totalTyped);
+        const localWpm = totalTyped > 0 ? calculateWPM(correctChars, elapsed) : 0;
+        const localAcc = totalTyped > 0 ? calculateAccuracy(correctChars, totalTyped) : 100;
         const localScore = calculateFinalScore(localWpm, localAcc);
         setWpm(localWpm);
         setAccuracy(localAcc);
@@ -608,12 +849,15 @@ export default function Playground() {
 
         // Submit to Server-Authoritative Competition Engine with Anti-Cheat 2.0 Telemetry
         const submitResult = async () => {
-            // 1. Write immediately so Live Arena and Leaderboard reflect finish state without delay
+            // 1. Write immediately with merge:true so Live Arena and Leaderboard reflect finish state without wiping fields
             try {
                 await setDoc(doc(db, 'playground_participants', student.id), {
                     name: student.name,
                     studentId: student.id,
                     instituteId: student.instituteId || '',
+                    typedText: typedTextRef.current,
+                    studentStartTime: sStart,
+                    joinedAt: joinedAtRef.current || new Date().toISOString(),
                     wpm: localWpm,
                     accuracy: localAcc,
                     score: localScore,
@@ -635,7 +879,30 @@ export default function Playground() {
                     antiCheatRiskScore: acReport?.antiCheatRiskScore || 0,
                     antiCheatSeverity: acReport?.antiCheatSeverity || 'LOW',
                     antiCheatFlags: acReport?.antiCheatFlags || [],
-                });
+                }, { merge: true });
+                try {
+                    localStorage.setItem(
+                        getPgBackupKey(student.id, settings.startedAt),
+                        JSON.stringify({
+                            roundStartedAt: settings.startedAt,
+                            typedText: typedTextRef.current,
+                            studentStartTime: sStart,
+                            joinedAt: joinedAtRef.current || new Date().toISOString(),
+                            wpm: localWpm,
+                            accuracy: localAcc,
+                            score: localScore,
+                            mistakes,
+                            backspaceCount,
+                            totalTyped,
+                            correctChars,
+                            charIndex,
+                            wpmHistory: wpmHistoryRef.current,
+                            accuracyHistory: accuracyHistoryRef.current,
+                            peakWpm: peakWpmRef.current,
+                            finished: true,
+                        }),
+                    );
+                } catch { /* ignore quota errors */ }
             } catch (writeErr) {
                 console.warn('Direct participant update error:', writeErr);
                 if (!usePlaygroundFunctions) return;
@@ -672,6 +939,7 @@ export default function Playground() {
                         studentId: student.id,
                         deviceToken,
                         roundStartedAt: settings?.roundStartedAt || null,
+                        sessionId: sessionStorage.getItem("arena-session:" + student.id + ":" + settings?.roundStartedAt),
                         keystrokes: keystrokeLogRef.current,
                         clientFlags: acReport?.antiCheatFlags || [],
                         correctCharsClaim: correctChars,
@@ -693,6 +961,9 @@ export default function Playground() {
         };
 
         submitResult();
+    });
+    useEffect(() => {
+        if (finished) finishOnce();
     }, [finished]);
 
     const showRankings = Boolean(student && (typingActive || finished));
@@ -728,6 +999,17 @@ export default function Playground() {
         wpmHistoryRef.current = [];
         accuracyHistoryRef.current = [];
         peakWpmRef.current = 0;
+        typedTextRef.current = '';
+        joinedAtRef.current = null;
+        liveStatsRef.current = {
+            correctChars: 0,
+            totalTyped: 0,
+            mistakes: 0,
+            backspaceCount: 0,
+            charIndex: 0,
+            studentStartTime: null,
+            startTime: null,
+        };
         setCharIndex(0);
         setCharStates(p.split('').map(() => 'pending'));
         setStartTime(null);
@@ -765,12 +1047,14 @@ export default function Playground() {
     const handleKeyDown = useCallback((e) => {
         // Data Lock: once finished, ignore ALL keystrokes
         if (finished) { e.preventDefault(); return; }
-        if (!typingActive || !settings?.paragraph) return;
+        // Strict activation guard: never process keys or emit telemetry before official competition start
+        if (!typingActive || settings?.status !== 'active' || !settings?.paragraph || !settings?.startedAt) return;
         const para = settings.paragraph;
 
         if (e.key === 'Tab') { e.preventDefault(); return; }
 
         const ts = serverNow();
+        if (!clockReady || ts >= toEpochMilliseconds(settings.endsAt) || ts < toEpochMilliseconds(settings.startedAt)) return;
         if (calculateDeadlineTimer(settings.startedAt, settings.duration, settings.endsAt, ts).isExpired) {
             setTimeLeft(0);
             setTypingActive(false);
@@ -798,6 +1082,7 @@ export default function Playground() {
                     setCorrectChars(st.correctChars);
                 }
                 charStatesRef.current[prevIdx] = 'pending';
+                typedTextRef.current = typedTextRef.current.slice(0, prevIdx);
                 st.charIndex = prevIdx;
                 setCharIndex(prevIdx);
             }
@@ -816,6 +1101,7 @@ export default function Playground() {
 
         // O(1) in-place mutation instead of cloning the whole charStates array
         charStatesRef.current[curIdx] = isCorrect ? 'correct' : 'incorrect';
+        typedTextRef.current = typedTextRef.current.slice(0, curIdx) + e.key;
         st.totalTyped += 1;
         setTotalTyped(st.totalTyped);
         if (isCorrect) {
@@ -833,7 +1119,7 @@ export default function Playground() {
             setTypingActive(false);
             setFinished(true);
         }
-    }, [typingActive, finished, settings, serverNow]);
+    }, [typingActive, finished, settings, serverNow, clockReady]);
 
     // ---------- DISABLED STUDENT SCREEN ----------
     if (disabledStudent) {

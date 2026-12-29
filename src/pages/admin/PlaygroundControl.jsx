@@ -1,8 +1,8 @@
 ﻿import { useCompetitionClock } from '../../hooks/useCompetitionClock';
 import { useState, useEffect } from 'react';
 import { confirmDialog } from '../../components/ConfirmDialog';
-import { useNavigate, useSearchParams } from 'react-router-dom';
-import { doc, setDoc, onSnapshot, collection, getDocs, addDoc, updateDoc, writeBatch, query, where, arrayUnion } from 'firebase/firestore';
+import { useSearchParams } from 'react-router-dom';
+import { doc, setDoc, onSnapshot, collection, getDocs, updateDoc, writeBatch, query, where, arrayUnion } from 'firebase/firestore';
 import { httpsCallable } from 'firebase/functions';
 import { db, functions } from '../../lib/firebase';
 
@@ -14,7 +14,7 @@ import { calculateDeadlineTimer, calculateCountdownRemaining } from '../../lib/s
 import { FiArrowLeft, FiPlay, FiSquare, FiClock, FiDelete, FiFileText, FiUsers, FiRefreshCw, FiAward, FiRadio, FiDollarSign, FiCheck, FiX, FiLock, FiUnlock, FiPlus, FiMinus, FiZap, FiShuffle } from 'react-icons/fi';
 
 export default function PlaygroundControl() {
-    const navigate = useNavigate();
+
     const [searchParams] = useSearchParams();
     const { userData } = useAuth();
     const [settings, setSettings] = useState(null);
@@ -280,39 +280,9 @@ export default function PlaygroundControl() {
         setActionLoading('stop');
         try {
             await updateSettings({ status: 'ended', endedAt: new Date().toISOString() });
-            // Save to competition_history for batch history
-            try {
-                const selectedBatch = batches.find(b => b.id === form.batchId);
-                await addDoc(collection(db, 'competition_history'), {
-                    batchId: form.batchId || '',
-                    batchName: selectedBatch?.name || 'No Batch',
-                    duration: form.duration || 60,
-                    difficulty: form.difficulty || 'medium',
-                    prize: form.prize || 0,
-                    instituteId,
-                    participants: participants.map(p => ({
-                        id: p.id,
-                        studentId: p.studentId || p.id,
-                        name: p.name,
-                        wpm: p.wpm || 0,
-                        accuracy: p.accuracy || 0,
-                        score: p.score || 0,
-                        mistakes: p.mistakes || 0,
-                        backspaceCount: p.backspaceCount || 0,
-                        finished: p.finished || false,
-                        wpmHistory: p.wpmHistory || [],
-                        accuracyHistory: p.accuracyHistory || [],
-                        peakWpm: p.peakWpm || Math.max(0, ...(p.wpmHistory || []).map(h => h.wpm || 0)),
-                    })),
-                    endedAt: new Date().toISOString(),
-                    winnerDeclared: false,
-                });
-            } catch (err) {
-                console.error('Error saving competition history:', err);
-            }
-            // Show winner declaration panel
-            setWinnerDeclareMode(true);
-            showActionNotice('success', 'Competition stopped! Typing is paused for all students and results are saved.');
+            // The scheduled finalizer owns the canonical history record.
+            setWinnerDeclareMode(false);
+            showActionNotice('success', 'Competition stopped! Verified standings will be available after server finalization.');
         } catch (err) {
             showActionNotice('error', err.message || 'Could not stop the competition.');
         } finally {
@@ -321,6 +291,7 @@ export default function PlaygroundControl() {
     };
 
     // Declare Winners with certificates, payout date, and publish to Hall of Fame
+    const published = declareMsg.startsWith('Published ') || declareMsg === 'Winners already published.';
     const declareWinners = async () => {
         if (participants.length === 0) {
             setDeclareMsg('No participants to declare winners from.');
@@ -329,62 +300,9 @@ export default function PlaygroundControl() {
         setDeclareProcessing(true);
         setDeclareMsg('');
         try {
-            const sorted = [...participants].sort((a, b) => (b.score || 0) - (a.score || 0));
-            const allContendersSnapshot = sorted.map((p, i) => ({
-                rank: i + 1,
-                name: p.name,
-                studentId: p.studentId || p.id,
-                wpm: p.wpm || 0,
-                accuracy: p.accuracy || 0,
-                score: p.score || 0,
-                mistakes: p.mistakes || 0,
-                backspaceCount: p.backspaceCount || 0,
-                finished: p.finished || false,
-                prize: i < 3 ? Math.round((form.prize || 0) * [0.5, 0.3, 0.2][i]) : 0,
-            }));
-
-            const selectedBatch = batches.find(b => b.id === form.batchId);
-            const compTitle = `Live Competition â€“ ${selectedBatch?.name || 'Open'} â€“ ${new Date().toLocaleDateString('en-IN')}`;
-
-            // Create winner docs for top 3 (or fewer)
-            const podiumCount = Math.min(3, sorted.length);
-            for (let i = 0; i < podiumCount; i++) {
-                const p = sorted[i];
-                const prizeAmount = allContendersSnapshot[i]?.prize || 0;
-                const certId = `ZT-${new Date().getFullYear()}-${Math.random().toString(36).substring(2, 8).toUpperCase()}`;
-
-                await addDoc(collection(db, 'winners'), {
-                    competitionTitle: compTitle,
-                    name: p.name,
-                    studentId: p.studentId || p.id,
-                    studentNameSnapshot: p.name,
-                    rank: i + 1,
-                    wpm: p.wpm || 0,
-                    accuracy: p.accuracy || 0,
-                    score: p.score || 0,
-                    mistakes: p.mistakes || 0,
-                    prize: prizeAmount,
-                    paymentStatus: 'pending',
-                    certificateId: certId,
-                    certificateStatus: 'issued',
-                    winnerStatus: 'published',
-                    winnerPublished: true,
-                    payoutDate: payoutDate,
-                    difficulty: form.difficulty || 'medium',
-                    duration: form.duration || 60,
-                    batchId: form.batchId || '',
-                    batchName: selectedBatch?.name || '',
-                    totalParticipants: participants.length,
-                    instituteId,
-                    date: new Date().toISOString(),
-                    publishedAt: new Date().toISOString(),
-                    allContendersSnapshot,
-                    runnerUp: sorted[1] ? { name: sorted[1].name, wpm: sorted[1].wpm, score: sorted[1].score } : null,
-                    thirdPlace: sorted[2] ? { name: sorted[2].name, wpm: sorted[2].wpm, score: sorted[2].score } : null,
-                });
-            }
-
-            setDeclareMsg(`Winners declared! Top ${podiumCount} champions published to Hall of Fame.`);
+            const publish = httpsCallable(functions, 'publishArenaWinners');
+            const { data } = await publish({ historyId: 'playground_' + settings.roundStartedAt });
+            setDeclareMsg(data.alreadyPublished ? 'Winners already published.' : 'Published ' + data.count + ' verified winners.');
         } catch (err) {
             console.error('Error declaring winners:', err);
             setDeclareMsg('Error declaring winners: ' + err.message);
@@ -413,8 +331,23 @@ export default function PlaygroundControl() {
                 await batch.commit();
             }
             await updateSettings({
-                status: 'waiting', paragraph: '', duration: 60, countdownSeconds: 10,
-                backspaceEnabled: true, difficulty: 'medium', prize: 0, batchId: '', selectedStudentIds: [],
+                status: 'waiting',
+                paragraph: '',
+                duration: 60,
+                countdownSeconds: 10,
+                backspaceEnabled: true,
+                difficulty: 'medium',
+                prize: 0,
+                batchId: '',
+                selectedStudentIds: [],
+                startedAt: null,
+                endsAt: null,
+                roundStartedAt: null,
+                countdownStartedAt: null,
+                finalizedAt: null,
+                endedAt: null,
+                startDeadlineAt: null,
+                endDeadlineAt: null,
             });
             setForm({ paragraph: '', duration: 60, countdownSeconds: 10, backspaceEnabled: true, difficulty: 'medium', prize: 0, batchId: '' });
             setSelectedStudentIds([]);
@@ -1078,9 +1011,9 @@ export default function PlaygroundControl() {
                     {declareMsg && (
                         <div style={{
                             padding: '12px 18px', borderRadius: 'var(--radius-md)', marginBottom: '16px', fontSize: '14px', fontWeight: 500,
-                            background: declareMsg.startsWith('') ? 'rgba(16,185,129,0.1)' : 'rgba(239,68,68,0.1)',
-                            color: declareMsg.startsWith('') ? '#10b981' : '#ef4444',
-                            border: `1px solid ${declareMsg.startsWith('') ? 'rgba(16,185,129,0.3)' : 'rgba(239,68,68,0.3)'}`,
+                            background: published ? 'rgba(16,185,129,0.1)' : 'rgba(239,68,68,0.1)',
+                            color: published ? '#10b981' : '#ef4444',
+                            border: `1px solid ${published ? 'rgba(16,185,129,0.3)' : 'rgba(239,68,68,0.3)'}`,
                         }}>
                             {declareMsg}
                         </div>
@@ -1139,15 +1072,15 @@ export default function PlaygroundControl() {
                     {/* Action Buttons */}
                     <div style={{ display: 'flex', gap: '12px', flexWrap: 'wrap', justifyContent: 'center' }}>
                         <button
-                            onClick={declareWinners}
-                            disabled={declareProcessing || declareMsg.startsWith('')}
+                            onClick={declareWinners} title={settings?.finalizedAt ? 'Publish verified winners' : 'Waiting for the server to finalize'}
+                            disabled={declareProcessing || published || !settings?.finalizedAt}
                             className="btn btn-primary" style={{
                                 padding: '12px 32px', fontSize: '15px', fontWeight: 600,
-                                background: declareMsg.startsWith('') ? 'var(--accent-success)' : 'var(--accent-gradient)',
+                                background: published ? 'var(--accent-success)' : 'var(--accent-gradient)',
                                 opacity: declareProcessing ? 0.6 : 1,
                             }}
                         >
-                            {declareProcessing ? ' Publishing...' : declareMsg.startsWith('') ? 'Published!' : ' Declare Winners & Publish to Hall of Fame'}
+                            {declareProcessing ? ' Publishing...' : published ? 'Published!' : ' Declare Winners & Publish to Hall of Fame'}
                         </button>
                         <button
                             onClick={() => { setWinnerDeclareMode(false); setDeclareMsg(''); resetPlayground(); }}

@@ -81,7 +81,7 @@ export class RealtimeTelemetryBroadcaster {
         }
 
         try {
-            await setDoc(doc(db, 'playground_participants', this.studentId), payloadToSend);
+            await setDoc(doc(db, 'playground_participants', this.studentId), payloadToSend, { merge: true });
             if (generation === this.generation) this.failures = 0;
         } catch (err) {
             if (generation !== this.generation) return;

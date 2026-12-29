@@ -232,6 +232,11 @@ function Arena({ compId, retry }) {
   );
   useEffect(() => {
     if (!s || final) return;
+    // Do not show premature participants before the competition has officially started.
+    if (!compId && (!round || s.status === "waiting" || s.status === "countdown")) {
+      update({ round: round ?? null, rows: [] });
+      return;
+    }
     const source = compId
       ? collection(db, "competitions", compId, "participants")
       : collection(db, "playground_participants");
