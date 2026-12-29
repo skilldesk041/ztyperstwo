@@ -18,6 +18,15 @@ const emulatorMode = import.meta.env.MODE === "emulator" ||
     (import.meta.env.DEV && import.meta.env.VITE_USE_FIREBASE_EMULATOR === "true");
 const app = initializeApp(emulatorMode ? { projectId: "demo-ztypers", apiKey: "demo-key" } : firebaseConfig);
 const customDbId = emulatorMode ? undefined : import.meta.env.VITE_FIREBASE_DATABASE_ID;
+// Named app keeps student tokens and Firestore connections independent of admin sign-in.
+const studentApp = initializeApp(app.options, 'playground-student');
+export const studentAuth = getAuth(studentApp);
+export const studentFunctions = getFunctions(studentApp, 'asia-south1');
+export const studentDb = initializeFirestore(studentApp, {
+    experimentalAutoDetectLongPolling: true,
+    ignoreUndefinedProperties: true,
+}, customDbId || '(default)');
+
 export const db = customDbId
     ? initializeFirestore(app, { experimentalAutoDetectLongPolling: true, ignoreUndefinedProperties: true }, customDbId)
     : initializeFirestore(app, { experimentalAutoDetectLongPolling: true, ignoreUndefinedProperties: true });
@@ -25,6 +34,9 @@ export const auth = getAuth(app);
 export const functions = getFunctions(app, 'asia-south1');
 
 if (emulatorMode) {
+    connectFirestoreEmulator(studentDb, '127.0.0.1', 8080);
+    connectAuthEmulator(studentAuth, 'http://127.0.0.1:9099');
+    connectFunctionsEmulator(studentFunctions, '127.0.0.1', 5001);
     connectFirestoreEmulator(db, '127.0.0.1', 8080);
     connectAuthEmulator(auth, 'http://127.0.0.1:9099');
     connectFunctionsEmulator(functions, '127.0.0.1', 5001);

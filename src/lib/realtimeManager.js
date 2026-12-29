@@ -5,7 +5,7 @@
  */
 
 import { doc, setDoc, serverTimestamp } from 'firebase/firestore';
-import { db } from './firebase';
+import { studentDb as db } from './firebase';
 
 export class RealtimeTelemetryBroadcaster {
     constructor(studentId, throttleIntervalMs = 500) {
