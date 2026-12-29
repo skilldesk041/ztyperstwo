@@ -472,7 +472,8 @@ export default function Playground() {
             }
         };
 
-        (async () => {
+        const startTimer = setTimeout(async () => {
+            if (disposed) return;
             setQrState('loading');
             setQrError('');
             try {
@@ -486,7 +487,22 @@ export default function Playground() {
                     signal: AbortSignal.timeout(15000),
                 });
                 const data = await response.json().catch(() => ({}));
-                if (disposed) return;
+                if (disposed) {
+                    if (response.ok && data.challengeId && data.pollSecret) {
+                        fetch('/api/qr-login', {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify({
+                                action: 'cancel',
+                                challengeId: data.challengeId,
+                                pollSecret: data.pollSecret,
+                                token,
+                            }),
+                            keepalive: true,
+                        }).catch(() => {});
+                    }
+                    return;
+                }
                 if (!response.ok || !data.challengeId || !data.qrSecret || !data.pollSecret) {
                     setQrState('error');
                     setQrError(data.error || 'QR unavailable right now.');
@@ -494,7 +510,10 @@ export default function Playground() {
                 }
                 activeChallenge = { challengeId: data.challengeId, pollSecret: data.pollSecret };
                 expiresAtMs = Number(data.expiresAt) || (Date.now() + 120000);
-                const qrUrl = `${window.location.origin}/playground?qr=${data.challengeId}.${data.qrSecret}`;
+                // On localhost, point the scanned QR to production so a real phone camera can open & approve it.
+                const isLocal = /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/i.test(window.location.origin);
+                const qrOrigin = isLocal ? 'https://ztyperstwo.vercel.app' : window.location.origin;
+                const qrUrl = `${qrOrigin}/playground?qr=${data.challengeId}.${data.qrSecret}`;
                 const dataUrl = await QRCode.toDataURL(qrUrl, {
                     width: 240,
                     margin: 1,
@@ -511,10 +530,11 @@ export default function Playground() {
                     setQrError('Tap retry to generate QR.');
                 }
             }
-        })();
+        }, 60);
 
         return () => {
             disposed = true;
+            clearTimeout(startTimer);
             clearTimeout(pollTimer);
             if (activeChallenge && currentToken) {
                 fetch('/api/qr-login', {
