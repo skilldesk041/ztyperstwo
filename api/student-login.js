@@ -129,7 +129,7 @@ export default async function login(req, res) {
             });
             return true;
         });
-        if (!success) return res.status(409).json({ duplicateDevice: true });
+        if (!success) return res.status(200).json({ success: false, duplicateDevice: true });
         return res.status(200).json({ success, student, deviceToken, loginTime });
     } catch (error) {
         const reason = error?.code || error?.message || 'service-error';
