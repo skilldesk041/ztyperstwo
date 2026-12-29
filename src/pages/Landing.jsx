@@ -386,68 +386,238 @@ export function HomeView({
         </div>
       </>
     ),
-    progress: (
-      <div className="zt-box">
-        {heading(
-          'progress',
-          'Track Your Progress',
-          'Review WPM, accuracy, personal bests and competition results in your student portal.',
-        )}
-        <div
-          className="zt-chart"
-          aria-label="Demo practice speeds in words per minute"
-        >
-          {[30, 42, 39, 53, 58, 68].map((n) => (
-            <span key={n} style={{ height: n }}>
-              {n}
-            </span>
-          ))}
+    progress: (() => {
+      const demoPoints = [
+        { label: 'S1', wpm: 30 },
+        { label: 'S2', wpm: 42 },
+        { label: 'S3', wpm: 39 },
+        { label: 'S4', wpm: 53 },
+        { label: 'S5', wpm: 58 },
+        { label: 'S6', wpm: 68 },
+      ];
+      const maxVal = 80;
+      const chartW = 420;
+      const chartH = 156;
+      const padL = 34;
+      const padR = 14;
+      const padT = 22;
+      const padB = 26;
+      const plotW = chartW - padL - padR;
+      const plotH = chartH - padT - padB;
+      const step = plotW / demoPoints.length;
+      const barW = Math.min(34, step * 0.56);
+      const coords = demoPoints.map((d, i) => ({
+        ...d,
+        cx: padL + step * i + step / 2,
+        y: padT + plotH - (d.wpm / maxVal) * plotH,
+        h: (d.wpm / maxVal) * plotH,
+      }));
+      const linePath = coords
+        .map((pt, i) => `${i === 0 ? 'M' : 'L'} ${pt.cx.toFixed(1)} ${pt.y.toFixed(1)}`)
+        .join(' ');
+      return (
+        <div className="zt-box zt-feature-panel zt-progress-panel">
+          <div className="zt-panel-head">
+            <div className="zt-panel-title-wrap">
+              <span className="zt-panel-icon zt-pi-blue">
+                <LuChartColumn size={19} strokeWidth={2} />
+              </span>
+              <div>
+                <h2>{c.headings.progress || 'Track Your Progress'}</h2>
+                <p>
+                  {c.descriptions.progress ||
+                    'Review WPM, accuracy, personal bests and competition results.'}
+                </p>
+              </div>
+            </div>
+            <span className="zt-sample-badge">Sample trend</span>
+          </div>
+
+          <div className="zt-svg-chart-wrap" aria-label="Sample practice speed trend in WPM">
+            <svg viewBox={`0 0 ${chartW} ${chartH}`} className="zt-svg-chart" role="img">
+              <defs>
+                <linearGradient id="ztBarGrad" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stopColor="#2563eb" />
+                  <stop offset="100%" stopColor="#60a5fa" stopOpacity="0.82" />
+                </linearGradient>
+              </defs>
+              {[0, 20, 40, 60, 80].map((tick) => {
+                const gy = padT + plotH - (tick / maxVal) * plotH;
+                return (
+                  <g key={tick}>
+                    <line
+                      x1={padL}
+                      y1={gy}
+                      x2={chartW - padR}
+                      y2={gy}
+                      className="zt-grid-line"
+                    />
+                    <text x={padL - 8} y={gy + 4} textAnchor="end" className="zt-axis-text">
+                      {tick}
+                    </text>
+                  </g>
+                );
+              })}
+              {coords.map((pt) => (
+                <g key={pt.label}>
+                  <rect
+                    x={pt.cx - barW / 2}
+                    y={pt.y}
+                    width={barW}
+                    height={pt.h}
+                    rx="7"
+                    fill="url(#ztBarGrad)"
+                  />
+                  <text x={pt.cx} y={pt.y - 6} textAnchor="middle" className="zt-bar-val">
+                    {pt.wpm}
+                  </text>
+                  <text x={pt.cx} y={chartH - 7} textAnchor="middle" className="zt-axis-text">
+                    {pt.label}
+                  </text>
+                </g>
+              ))}
+              <path d={linePath} fill="none" stroke="#1d4ed8" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />
+              {coords.map((pt) => (
+                <circle
+                  key={pt.label + '-dot'}
+                  cx={pt.cx}
+                  cy={pt.y}
+                  r="4"
+                  fill="#ffffff"
+                  stroke="#1d4ed8"
+                  strokeWidth="2.2"
+                />
+              ))}
+            </svg>
+          </div>
+
+          <div className="zt-progress-summary">
+            <div>
+              <small>Session 1</small>
+              <strong>30 WPM</strong>
+            </div>
+            <div>
+              <small>Session 6</small>
+              <strong>68 WPM</strong>
+            </div>
+            <div className="is-gain">
+              <small>Growth</small>
+              <strong>+127%</strong>
+            </div>
+          </div>
+
+          <div className="zt-panel-actions">
+            {button(
+              student ? '/student/analytics' : dashboard,
+              guest ? 'Student Enrollment' : 'Open Analytics',
+            )}
+          </div>
         </div>
-        <small>Demo · WPM over six practice sessions</small>
-        <p>
-          {button(
-            student ? '/student/analytics' : dashboard,
-            guest ? 'Student Enrollment' : 'Dashboard',
-          )}
-        </p>
-      </div>
-    ),
+      );
+    })(),
     rankings: (
-      <div className="zt-box">
-        {heading('rankings', 'Rankings & Winners')}
-        {wins.length ? (
-          wins.map((w) => (
-            <p key={w.id}>
-              {w.rank && '#' + w.rank}{' '}
-              <strong>
-                {w.studentNameSnapshot || w.studentName || w.name}
-              </strong>{' '}
-              · {w.competitionTitle} · {w.wpm} WPM{' '}
-              {w.accuracy != null && ' · ' + w.accuracy + '%'}
-            </p>
-          ))
-        ) : (
-          <p>Explore competition results and published achievements.</p>
-        )}
-        <Link to="/leaderboard">Full Rankings →</Link>&emsp;
-        <Link to="/winners">View Winners →</Link>
+      <div className="zt-box zt-feature-panel zt-rankings-panel">
+        <div className="zt-panel-head">
+          <div className="zt-panel-title-wrap">
+            <span className="zt-panel-icon zt-pi-amber">
+              <LuTrophy size={19} strokeWidth={2} />
+            </span>
+            <div>
+              <h2>{c.headings.rankings || 'Rankings & Winners'}</h2>
+              <p>
+                {c.descriptions.rankings ||
+                  'Latest published competition winners and verified scores.'}
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <div className="zt-winners-list">
+          {wins.length ? (
+            wins.slice(0, 4).map((w, idx) => {
+              const rankNum = w.rank || idx + 1;
+              const winnerName = w.studentNameSnapshot || w.studentName || w.name || 'Participant';
+              const initial = String(winnerName).trim().charAt(0).toUpperCase() || 'W';
+              const wpmVal = Number.isFinite(Number(w.wpm)) ? Number(w.wpm) : 0;
+              return (
+                <div key={w.id} className="zt-winner-row">
+                  <span className={`zt-winner-rank is-r${rankNum <= 3 ? rankNum : 'n'}`}>
+                    #{rankNum}
+                  </span>
+                  <span className="zt-winner-avatar" aria-hidden="true">
+                    {initial}
+                  </span>
+                  <div className="zt-winner-info">
+                    <strong>{winnerName}</strong>
+                    <small>{w.competitionTitle || 'Live Competition'}</small>
+                  </div>
+                  <div className="zt-winner-metrics">
+                    <span className="zt-metric-pill is-wpm">{wpmVal} WPM</span>
+                    {w.accuracy != null && (
+                      <span className="zt-metric-pill">{w.accuracy}%</span>
+                    )}
+                  </div>
+                </div>
+              );
+            })
+          ) : (
+            <div className="zt-winners-empty">
+              <LuAward size={28} strokeWidth={1.6} />
+              <strong>No published winners yet</strong>
+              <small>Results appear here automatically once competitions are finalized.</small>
+            </div>
+          )}
+          {wins.length > 0 && wins.length < 3 && (
+            <div className="zt-winners-note">
+              <LuAward size={16} strokeWidth={1.8} />
+              <span>More winners appear automatically as competitions conclude.</span>
+            </div>
+          )}
+        </div>
+
+        <div className="zt-panel-actions zt-actions-row">
+          <Link to="/leaderboard" className="zt-btn-outline">
+            <LuTrophy size={15} strokeWidth={1.9} />
+            <span>Full Rankings</span>
+            <FaArrowRight size={12} />
+          </Link>
+          <Link to="/winners" className="zt-btn-soft">
+            <LuAward size={15} strokeWidth={1.9} />
+            <span>View Winners</span>
+            <FaArrowRight size={12} />
+          </Link>
+        </div>
       </div>
     ),
     institute: (
-      <div className="zt-box">
-        <FaUniversity size={32} />
-        {heading(
-          'institute',
-          'Built for Students, Institutes & Educators',
-          'Manage students and batches, organize tests and events, and share performance reports and certificates.',
-        )}
-        <p>
+      <div className="zt-box zt-institute-panel">
+        <div className="zt-inst-left">
+          <span className="zt-inst-icon">
+            <FaUniversity size={26} />
+          </span>
+          <div className="zt-inst-copy">
+            <h2>{c.headings.institute || 'Built for Students, Institutes & Educators'}</h2>
+            <p>
+              {c.descriptions.institute ||
+                'Manage students and batches, organize tests and events, and share performance reports and certificates.'}
+            </p>
+            <div className="zt-inst-tags">
+              <span><LuKeyboard size={13} /> Batch Management</span>
+              <span><LuCalendar size={13} /> Live Events</span>
+              <span><LuAward size={13} /> Reports & Certificates</span>
+            </div>
+          </div>
+        </div>
+        <div className="zt-inst-actions">
           {button(
             guest ? '/about-developer' : dashboard,
             guest ? 'Institute Enquiry' : 'Open Dashboard',
           )}
-          &emsp;<Link to="/about-developer">Contact Developer</Link>
-        </p>
+          <Link to="/about-developer" className="zt-btn-outline">
+            <LuCodeXml size={15} strokeWidth={1.9} />
+            <span>Contact Developer</span>
+          </Link>
+        </div>
       </div>
     ),
     reviews: reviews.length > 0 && (

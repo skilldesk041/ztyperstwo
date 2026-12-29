@@ -709,6 +709,488 @@ body:has(.zt-hero),
   text-underline-offset: 3px;
 }
 
+/* ==================== POLISHED PROGRESS, RANKINGS & INSTITUTE PANELS ==================== */
+.zt-feature-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  padding: 24px 26px !important;
+  text-align: left !important;
+  border-radius: 20px !important;
+  box-shadow: 0 8px 28px rgba(15, 23, 42, 0.06) !important;
+  box-sizing: border-box;
+}
+
+.zt-panel-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.zt-panel-title-wrap {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  min-width: 0;
+}
+
+.zt-panel-icon {
+  width: 42px;
+  height: 42px;
+  border-radius: 12px;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+
+.zt-pi-blue {
+  background: #dbeafe;
+  color: #1d4ed8;
+}
+
+.zt-pi-amber {
+  background: #fef3c7;
+  color: #d97706;
+}
+
+[data-theme='dark'] .zt-pi-blue {
+  background: rgba(37, 99, 235, 0.24);
+  color: #93c5fd;
+}
+
+[data-theme='dark'] .zt-pi-amber {
+  background: rgba(217, 119, 6, 0.24);
+  color: #fcd34d;
+}
+
+.zt-panel-title-wrap h2 {
+  margin: 0 !important;
+  font-size: 20px !important;
+  line-height: 1.2 !important;
+  text-align: left !important;
+}
+
+.zt-panel-title-wrap p {
+  margin: 4px 0 0 !important;
+  font-size: 13.5px !important;
+  line-height: 1.45 !important;
+  color: var(--muted) !important;
+  text-align: left !important;
+}
+
+.zt-sample-badge {
+  flex-shrink: 0;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: var(--soft);
+  border: 1px solid var(--line);
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.zt-svg-chart-wrap {
+  background: color-mix(in srgb, var(--soft) 55%, var(--paper));
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 12px 12px 6px;
+}
+
+.zt-svg-chart {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+.zt-grid-line {
+  stroke: var(--line);
+  stroke-dasharray: 4 4;
+  stroke-width: 1;
+}
+
+.zt-axis-text {
+  fill: var(--muted);
+  font-size: 10.5px;
+  font-weight: 500;
+  font-family: Inter, system-ui, sans-serif;
+}
+
+.zt-bar-val {
+  fill: var(--ink);
+  font-size: 11px;
+  font-weight: 700;
+  font-family: Inter, system-ui, sans-serif;
+}
+
+.zt-progress-summary {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.zt-progress-summary > div {
+  background: var(--soft);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 9px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.zt-progress-summary small {
+  font-size: 11px;
+  color: var(--muted);
+  font-weight: 500;
+}
+
+.zt-progress-summary strong {
+  font-size: 15px;
+  color: var(--ink);
+  font-weight: 700;
+}
+
+.zt-progress-summary .is-gain {
+  background: #ecfdf5;
+  border-color: #a7f3d0;
+}
+
+.zt-progress-summary .is-gain strong {
+  color: #047857;
+}
+
+[data-theme='dark'] .zt-progress-summary .is-gain {
+  background: rgba(16, 185, 129, 0.14);
+  border-color: rgba(52, 211, 153, 0.35);
+}
+
+[data-theme='dark'] .zt-progress-summary .is-gain strong {
+  color: #6ee7b7;
+}
+
+.zt-winners-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  flex: 1;
+}
+
+.zt-winner-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--soft) 50%, var(--paper));
+  border: 1px solid var(--line);
+  min-width: 0;
+}
+
+.zt-winner-rank {
+  min-width: 32px;
+  height: 28px;
+  padding: 0 7px;
+  border-radius: 999px;
+  display: grid;
+  place-items: center;
+  font-size: 12px;
+  font-weight: 700;
+  background: var(--soft);
+  color: var(--muted);
+  flex-shrink: 0;
+}
+
+.zt-winner-rank.is-r1 { background: #fef3c7; color: #92400e; }
+.zt-winner-rank.is-r2 { background: #e2e8f0; color: #334155; }
+.zt-winner-rank.is-r3 { background: #ffedd5; color: #9a3412; }
+
+.zt-winner-avatar {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #2563eb, #4f46e5);
+  color: #ffffff;
+  font-size: 14px;
+  font-weight: 700;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+
+.zt-winner-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.zt-winner-info strong {
+  display: block;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--ink);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.zt-winner-info small {
+  display: block;
+  font-size: 12px;
+  color: var(--muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  margin-top: 1px;
+}
+
+.zt-winner-metrics {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.zt-metric-pill {
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+  background: var(--paper);
+  border: 1px solid var(--line);
+  color: var(--ink);
+  white-space: nowrap;
+}
+
+.zt-metric-pill.is-wpm {
+  background: #dbeafe;
+  border-color: #bfdbfe;
+  color: #1d4ed8;
+}
+
+[data-theme='dark'] .zt-metric-pill.is-wpm {
+  background: rgba(37, 99, 235, 0.22);
+  border-color: rgba(96, 165, 250, 0.35);
+  color: #93c5fd;
+}
+
+.zt-winners-empty {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  gap: 6px;
+  padding: 28px 18px;
+  border-radius: 14px;
+  border: 1px dashed var(--line);
+  color: var(--muted);
+}
+
+.zt-winners-empty strong {
+  color: var(--ink);
+  font-size: 14.5px;
+}
+
+.zt-winners-note {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  border: 1px dashed var(--line);
+  color: var(--muted);
+  font-size: 12.5px;
+  margin-top: auto;
+}
+
+.zt-panel-actions {
+  margin-top: auto;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.zt-actions-row > * {
+  flex: 1 1 140px;
+  justify-content: center;
+}
+
+.zt-btn-outline,
+.zt-btn-soft {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 42px;
+  padding: 0 16px;
+  border-radius: 999px;
+  font-size: 13.5px;
+  font-weight: 600;
+  text-decoration: none !important;
+  white-space: nowrap;
+  transition: all 0.15s ease;
+  box-sizing: border-box;
+}
+
+.zt-btn-outline {
+  background: var(--paper);
+  color: var(--ink) !important;
+  border: 1px solid var(--line);
+}
+
+.zt-btn-outline:hover {
+  border-color: #2563eb;
+  color: #1d4ed8 !important;
+  background: var(--soft);
+}
+
+.zt-btn-soft {
+  background: #eff6ff;
+  color: #1d4ed8 !important;
+  border: 1px solid #bfdbfe;
+}
+
+.zt-btn-soft:hover {
+  background: #dbeafe;
+}
+
+[data-theme='dark'] .zt-btn-soft {
+  background: rgba(37, 99, 235, 0.2);
+  color: #93c5fd !important;
+  border-color: rgba(96, 165, 250, 0.35);
+}
+
+/* Institute Banner Card */
+.zt-institute-panel {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  padding: 26px 30px !important;
+  border-radius: 20px !important;
+  text-align: left !important;
+  background:
+    linear-gradient(125deg, #f8fbff 0%, #eff6ff 60%, #eef2ff 100%) !important;
+  border: 1px solid #dbeafe !important;
+  box-shadow: 0 8px 26px rgba(37, 99, 235, 0.08) !important;
+}
+
+[data-theme='dark'] .zt-institute-panel {
+  background: linear-gradient(125deg, #111827 0%, #172554 100%) !important;
+  border-color: rgba(96, 165, 250, 0.28) !important;
+}
+
+.zt-inst-left {
+  display: flex;
+  align-items: flex-start;
+  gap: 18px;
+  min-width: 0;
+  flex: 1;
+}
+
+.zt-inst-icon {
+  width: 56px;
+  height: 56px;
+  border-radius: 16px;
+  background: linear-gradient(135deg, #2563eb, #4f46e5);
+  color: #ffffff;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  box-shadow: 0 8px 20px rgba(37, 99, 235, 0.28);
+}
+
+.zt-inst-copy h2 {
+  margin: 0 !important;
+  font-size: clamp(19px, 2vw, 24px) !important;
+  line-height: 1.25 !important;
+  text-align: left !important;
+}
+
+.zt-inst-copy p {
+  margin: 6px 0 12px !important;
+  font-size: 14px !important;
+  line-height: 1.5 !important;
+  max-width: 60ch;
+  color: var(--muted) !important;
+  text-align: left !important;
+}
+
+.zt-inst-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.zt-inst-tags span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 11px;
+  border-radius: 999px;
+  background: var(--paper);
+  border: 1px solid var(--line);
+  color: var(--ink);
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.zt-inst-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  flex-shrink: 0;
+  min-width: 200px;
+}
+
+.zt-inst-actions .zt-btn,
+.zt-inst-actions .zt-btn-outline {
+  width: 100%;
+  justify-content: center;
+}
+
+@media (max-width: 760px) {
+  .zt-feature-panel {
+    padding: 18px 16px !important;
+    gap: 14px;
+  }
+
+  .zt-panel-head {
+    flex-direction: column;
+  }
+
+  .zt-winner-row {
+    flex-wrap: wrap;
+    padding: 10px 12px;
+    gap: 8px 10px;
+  }
+
+  .zt-winner-metrics {
+    width: 100%;
+    padding-left: 44px;
+  }
+
+  .zt-institute-panel {
+    flex-direction: column;
+    align-items: stretch;
+    padding: 20px 18px !important;
+  }
+
+  .zt-inst-left {
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .zt-inst-actions {
+    min-width: 0;
+    width: 100%;
+  }
+}
+
 .zt .zt-card,.zt .zt-steps a,.zt .zt-card p,.zt .zt-card h3 {
   min-width:0;
   max-width:100%;
