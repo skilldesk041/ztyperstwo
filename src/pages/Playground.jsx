@@ -14,10 +14,33 @@ import { RealtimeTelemetryBroadcaster } from '../lib/realtimeManager';
 import { AntiCheatTracker } from '../lib/antiCheatEngine';
 
 import { Link } from 'react-router-dom';
-import { FiZap, FiTarget, FiClock, FiHash, FiDelete, FiAward, FiLogIn, FiRadio, FiLogOut, FiShield, FiWifiOff, FiUser, FiLock, FiEye, FiEyeOff, FiUsers, FiBarChart2, FiArrowRight, FiAlertCircle, FiStar, FiSmartphone, FiX } from 'react-icons/fi';
+import QRCode from 'qrcode';
+import { FiZap, FiTarget, FiClock, FiHash, FiDelete, FiAward, FiLogIn, FiRadio, FiLogOut, FiShield, FiWifiOff, FiUser, FiLock, FiEye, FiEyeOff, FiUsers, FiBarChart2, FiArrowRight, FiAlertCircle, FiStar, FiSmartphone, FiX, FiRefreshCw, FiCheckCircle } from 'react-icons/fi';
 import AccountDisabled from './AccountDisabled';
 import './PlaygroundLogin.css';
 
+
+function parseQrParam() {
+    if (typeof window === 'undefined') return null;
+    try {
+        const raw = new URLSearchParams(window.location.search).get('qr') || '';
+        const match = raw.match(/^([0-9a-f]{32})\.([0-9a-f]{48})$/i);
+        if (!match) return null;
+        return { challengeId: match[1].toLowerCase(), qrSecret: match[2].toLowerCase() };
+    } catch {
+        return null;
+    }
+}
+
+function clearQrParamFromUrl() {
+    if (typeof window === 'undefined') return;
+    try {
+        const url = new URL(window.location.href);
+        if (!url.searchParams.has('qr')) return;
+        url.searchParams.delete('qr');
+        window.history.replaceState({}, '', url.pathname + url.search + url.hash);
+    } catch { /* ignore */ }
+}
 
 const SESSION_DURATION = 60 * 60 * 1000; // 1 hour in ms
 const SESSION_KEY = 'ztypers_student_session';
@@ -108,6 +131,16 @@ export default function Playground() {
         try { return Boolean(localStorage.getItem(REMEMBER_STUDENT_ID_KEY)); } catch { return false; }
     });
     const [showForgotNote, setShowForgotNote] = useState(false);
+
+    // QR-to-PC student login state
+    const [pendingQr, setPendingQr] = useState(() => parseQrParam());
+    const [qrDataUrl, setQrDataUrl] = useState('');
+    const [qrState, setQrState] = useState('loading'); // 'loading' | 'ready' | 'expired' | 'error'
+    const [qrError, setQrError] = useState('');
+    const [qrRefreshTick, setQrRefreshTick] = useState(0);
+    const [qrApproveStatus, setQrApproveStatus] = useState(null); // null | { state: 'approving'|'approved'|'transferred'|'error', message: string }
+    const qrApprovedAtRef = useRef(0);
+    const qrAttemptedKeyRef = useRef('');
     const [student, setStudent] = useState(null);
     const [deviceToken, setDeviceToken] = useState(null);
     const [loginError, setLoginError] = useState('');
@@ -206,6 +239,16 @@ export default function Playground() {
             } else {
                 const ses = snap.data();
                 if (ses.deviceToken && ses.deviceToken !== deviceToken) {
+                    // If this phone just approved a QR login for PC, transition smoothly without a scary alert.
+                    if (qrApprovedAtRef.current && Date.now() - qrApprovedAtRef.current < 30000) {
+                        qrApprovedAtRef.current = 0;
+                        setQrApproveStatus({
+                            state: 'transferred',
+                            message: 'You are now logged in on your PC! You can close this tab on your phone.',
+                        });
+                        endSession(false);
+                        return;
+                    }
                     // Another device logged in — immediately log out this old device
                     alert('Your account was logged in from another device. You have been logged out.');
                     endSession(false);
@@ -295,6 +338,10 @@ export default function Playground() {
                 setSessionTimeLeft(SESSION_DURATION);
                 localStorage.setItem(SESSION_KEY, JSON.stringify({ student: profile, loginTime: timestamp, deviceToken: sessionToken }));
                 window.dispatchEvent(new Event('ztypers-student-auth-change'));
+                // If user opened a scanned PC QR code before logging in on phone, approve it automatically now.
+                if (pendingQr) {
+                    void approveQrChallenge(pendingQr, profile, sessionToken);
+                }
             } else {
                 setLoginError('Login failed. Check your account status.');
             }
@@ -304,6 +351,186 @@ export default function Playground() {
         }
         setLoggingIn(false);
     };
+
+    // ---------- QR-to-PC Login: Phone Approval Helper ----------
+    const approveQrChallenge = useCallback(async (qr, activeStudent, activeDeviceToken) => {
+        if (!qr?.challengeId || !qr?.qrSecret || !activeStudent?.id || !activeDeviceToken) return;
+        const attemptKey = `${qr.challengeId}:${activeStudent.id}`;
+        if (qrAttemptedKeyRef.current === attemptKey) return;
+        qrAttemptedKeyRef.current = attemptKey;
+        setQrApproveStatus({ state: 'approving', message: 'Approving PC login...' });
+        try {
+            const token = await prepareIdentity();
+            const response = await fetch('/api/qr-login', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    action: 'approve',
+                    challengeId: qr.challengeId,
+                    qrSecret: qr.qrSecret,
+                    studentId: activeStudent.id,
+                    deviceToken: activeDeviceToken,
+                    token,
+                }),
+                signal: AbortSignal.timeout(15000),
+            });
+            const data = await response.json();
+            if (!response.ok || !data.success) {
+                setQrApproveStatus({ state: 'error', message: data.error || 'Could not approve PC login.' });
+            } else {
+                qrApprovedAtRef.current = Date.now();
+                setQrApproveStatus({
+                    state: 'approved',
+                    message: `PC login approved for ${data.studentName} (${data.studentId}). Logging in your computer now...`,
+                });
+            }
+        } catch (err) {
+            setQrApproveStatus({ state: 'error', message: err.message || 'Network error while approving PC login.' });
+        } finally {
+            setPendingQr(null);
+            clearQrParamFromUrl();
+        }
+    }, []);
+
+    // Auto-approve when phone scans desktop QR while already logged in as a student
+    useEffect(() => {
+        if (pendingQr && student?.id && deviceToken) {
+            void approveQrChallenge(pendingQr, student, deviceToken);
+        }
+    }, [pendingQr, student, deviceToken, approveQrChallenge]);
+
+    // ---------- QR-to-PC Login: Desktop QR Generator & Poller ----------
+    useEffect(() => {
+        if (student || pendingQr) return undefined;
+        let disposed = false;
+        let pollTimer = null;
+        let activeChallenge = null;
+        let currentToken = null;
+        let expiresAtMs = 0;
+
+        const schedulePoll = (delayMs = 2500) => {
+            if (disposed) return;
+            clearTimeout(pollTimer);
+            pollTimer = setTimeout(() => { void poll(); }, delayMs);
+        };
+
+        const poll = async () => {
+            if (disposed || !activeChallenge) return;
+            if (Date.now() >= expiresAtMs) {
+                setQrState('expired');
+                return;
+            }
+            if (typeof document !== 'undefined' && document.visibilityState !== 'visible') {
+                schedulePoll(3000);
+                return;
+            }
+            try {
+                const token = currentToken || await prepareIdentity();
+                currentToken = token;
+                const response = await fetch('/api/qr-login', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        action: 'poll',
+                        challengeId: activeChallenge.challengeId,
+                        pollSecret: activeChallenge.pollSecret,
+                        token,
+                    }),
+                    signal: AbortSignal.timeout(12000),
+                });
+                if (!response.ok) {
+                    schedulePoll(4000);
+                    return;
+                }
+                const data = await response.json();
+                if (disposed) return;
+                if (data.status === 'expired') {
+                    setQrState('expired');
+                    activeChallenge = null;
+                    return;
+                }
+                if (data.status === 'error') {
+                    setQrState('error');
+                    setQrError(data.error || 'Could not sign in via QR.');
+                    activeChallenge = null;
+                    return;
+                }
+                if (data.status === 'approved' && data.success) {
+                    const { student: profile, deviceToken: sessionToken, loginTime: timestamp } = data;
+                    activeChallenge = null;
+                    setStudent(profile);
+                    setDeviceToken(sessionToken);
+                    setLoginTime(timestamp);
+                    setSessionTimeLeft(SESSION_DURATION);
+                    localStorage.setItem(SESSION_KEY, JSON.stringify({ student: profile, loginTime: timestamp, deviceToken: sessionToken }));
+                    window.dispatchEvent(new Event('ztypers-student-auth-change'));
+                    return;
+                }
+                schedulePoll(2500);
+            } catch {
+                schedulePoll(4000);
+            }
+        };
+
+        (async () => {
+            setQrState('loading');
+            setQrError('');
+            try {
+                const token = await prepareIdentity();
+                if (disposed) return;
+                currentToken = token;
+                const response = await fetch('/api/qr-login', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ action: 'create', token }),
+                    signal: AbortSignal.timeout(15000),
+                });
+                const data = await response.json().catch(() => ({}));
+                if (disposed) return;
+                if (!response.ok || !data.challengeId || !data.qrSecret || !data.pollSecret) {
+                    setQrState('error');
+                    setQrError(data.error || 'QR unavailable right now.');
+                    return;
+                }
+                activeChallenge = { challengeId: data.challengeId, pollSecret: data.pollSecret };
+                expiresAtMs = Number(data.expiresAt) || (Date.now() + 120000);
+                const qrUrl = `${window.location.origin}/playground?qr=${data.challengeId}.${data.qrSecret}`;
+                const dataUrl = await QRCode.toDataURL(qrUrl, {
+                    width: 240,
+                    margin: 1,
+                    errorCorrectionLevel: 'M',
+                    color: { dark: '#0b1528', light: '#ffffff' },
+                });
+                if (disposed) return;
+                setQrDataUrl(dataUrl);
+                setQrState('ready');
+                schedulePoll(2500);
+            } catch {
+                if (!disposed) {
+                    setQrState('error');
+                    setQrError('Tap retry to generate QR.');
+                }
+            }
+        })();
+
+        return () => {
+            disposed = true;
+            clearTimeout(pollTimer);
+            if (activeChallenge && currentToken) {
+                fetch('/api/qr-login', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        action: 'cancel',
+                        challengeId: activeChallenge.challengeId,
+                        pollSecret: activeChallenge.pollSecret,
+                        token: currentToken,
+                    }),
+                    keepalive: true,
+                }).catch(() => {});
+            }
+        };
+    }, [student, pendingQr, qrRefreshTick]);
 
     // Logout — flush live progress & clean up only auth session (never delete live competition progress)
     const handleLogout = async (cleanDbSession = true) => {
@@ -509,19 +736,34 @@ export default function Playground() {
 
                         if (cancelled) return;
 
-                        // Pick whichever persisted snapshot has the most progress (prefer remote on tie)
-                        const remoteTyped = typeof remoteData?.typedText === 'string' ? remoteData.typedText : '';
-                        const localTyped = typeof localData?.typedText === 'string' ? localData.typedText : '';
-                        const best =
-                            (localData && (!remoteData || localTyped.length > remoteTyped.length))
-                                ? localData
-                                : remoteData;
+                        // Pick whichever persisted snapshot has the most progress (prefer local when it has exact typedText at >= progress)
+                        const remoteIdx = Number(remoteData?.charIndex) || 0;
+                        const localIdx = Number(localData?.charIndex) || 0;
+                        const useLocal = Boolean(localData && typeof localData.typedText === 'string' && (!remoteData || localIdx >= remoteIdx));
+                        const best = useLocal ? localData : remoteData;
 
                         const nowCheck = calculateDeadlineTimer(settings.startedAt, settings.duration, settings.endsAt, serverNow());
                         const remNow = nowCheck.timeLeft;
 
                         if (best) {
-                            const rebuilt = rebuildFromTypedText(para, best.typedText || '');
+                            let rebuilt;
+                            if (typeof best.typedText === 'string') {
+                                rebuilt = rebuildFromTypedText(para, best.typedText);
+                            } else {
+                                // Cross-device restore from Spark-compatible Firestore stats (no typedText field in Spark rules)
+                                const idx = Math.max(0, Math.min(para.length, Number(best.charIndex) || 0));
+                                const errorSet = new Set(Array.isArray(best.errorIndices) ? best.errorIndices : []);
+                                const states = para.split('').map((_, i) => (i < idx ? (errorSet.has(i) ? 'incorrect' : 'correct') : 'pending'));
+                                const syntheticTyped = para.slice(0, idx).split('').map((ch, i) => (errorSet.has(i) ? (ch === 'x' ? 'y' : 'x') : ch)).join('');
+                                rebuilt = {
+                                    typedText: syntheticTyped,
+                                    charStates: states,
+                                    charIndex: idx,
+                                    correctChars: Number(best.correctChars) || 0,
+                                    mistakes: Number(best.mistakes) || 0,
+                                    totalTyped: Number(best.totalTyped) || idx,
+                                };
+                            }
                             typedTextRef.current = rebuilt.typedText;
                             charStatesRef.current = rebuilt.charStates;
                             setCharStates(rebuilt.charStates);
@@ -753,13 +995,11 @@ export default function Playground() {
                 if (states[i] === 'incorrect') errorIndices.push(i);
             }
 
+            // Keep Firestore payload strictly within Spark rules allowed keys (hasOnly) so live writes never fail!
             const payload = {
                 name: student.name,
                 studentId: student.id,
                 instituteId: student.instituteId || '',
-                typedText: typedTextRef.current,
-                studentStartTime: st.studentStartTime || startedAtMs,
-                joinedAt: joinedAtRef.current || new Date().toISOString(),
                 wpm: liveWpm,
                 accuracy: liveAcc,
                 score: liveScore,
@@ -783,15 +1023,15 @@ export default function Playground() {
                 antiCheatFlags: acReport?.antiCheatFlags || [],
             };
 
-            // Save compact local backup synchronously for instant refresh/offline recovery
+            // Save full compact local backup (including exact typedText & start time) for instant refresh/offline recovery
             try {
                 localStorage.setItem(
                     getPgBackupKey(student.id, settings.startedAt),
                     JSON.stringify({
                         roundStartedAt: settings.startedAt,
-                        typedText: payload.typedText,
-                        studentStartTime: payload.studentStartTime,
-                        joinedAt: payload.joinedAt,
+                        typedText: typedTextRef.current,
+                        studentStartTime: st.studentStartTime || startedAtMs,
+                        joinedAt: joinedAtRef.current || new Date().toISOString(),
                         wpm: payload.wpm,
                         accuracy: payload.accuracy,
                         score: payload.score,
@@ -869,9 +1109,6 @@ export default function Playground() {
                     name: student.name,
                     studentId: student.id,
                     instituteId: student.instituteId || '',
-                    typedText: typedTextRef.current,
-                    studentStartTime: sStart,
-                    joinedAt: joinedAtRef.current || new Date().toISOString(),
                     wpm: localWpm,
                     accuracy: localAcc,
                     score: localScore,
@@ -1274,6 +1511,31 @@ export default function Playground() {
                             </p>
                         </div>
 
+                        {pendingQr && (
+                            <div className="pg-alert pg-alert-info" role="status">
+                                <span>
+                                    <strong>PC QR Scanned!</strong> Log in on this phone and your computer will sign in automatically.
+                                </span>
+                            </div>
+                        )}
+
+                        {qrApproveStatus && (
+                            <div
+                                className={`pg-alert ${qrApproveStatus.state === 'error' ? 'pg-alert-error' : 'pg-alert-info'}`}
+                                role="status"
+                            >
+                                <span>{qrApproveStatus.message}</span>
+                                <button
+                                    type="button"
+                                    className="pg-alert-close"
+                                    aria-label="Dismiss QR status"
+                                    onClick={() => setQrApproveStatus(null)}
+                                >
+                                    <FiX size={15} />
+                                </button>
+                            </div>
+                        )}
+
                         {loginError && (
                             <div className="pg-alert pg-alert-error" role="alert">
                                 <FiAlertCircle size={15} style={{ flexShrink: 0, marginTop: '2px' }} />
@@ -1398,23 +1660,46 @@ export default function Playground() {
                             <span>OR</span>
                         </div>
 
-                        <Link to="/download" className="pg-qr-card" title="Open Mobile App Download page">
+                        <div className="pg-qr-card">
                             <div className="pg-qr-lead-icon">
                                 <FiSmartphone size={26} />
                             </div>
                             <div className="pg-qr-copy">
-                                <strong>Get Mobile App</strong>
-                                <span>Scan QR to open Z Typers on your phone</span>
+                                <strong>Login with QR</strong>
+                                <span>
+                                    {qrState === 'expired'
+                                        ? 'QR expired. Refresh to scan again.'
+                                        : qrState === 'error'
+                                            ? (qrError || 'QR unavailable right now.')
+                                            : 'Scan from your logged-in phone to login PC'}
+                                </span>
                             </div>
                             <div className="pg-qr-frame">
                                 <span className="pg-qr-corner pg-qr-tl" />
                                 <span className="pg-qr-corner pg-qr-tr" />
                                 <span className="pg-qr-corner pg-qr-bl" />
                                 <span className="pg-qr-corner pg-qr-br" />
-                                <img src="/download-qr.svg" alt="Z Typers mobile app QR code" />
-                                <span className="pg-qr-center-z" aria-hidden="true">Z</span>
+                                {qrState === 'ready' && qrDataUrl ? (
+                                    <>
+                                        <img src={qrDataUrl} alt="Scan to login on PC" />
+                                        <span className="pg-qr-center-z" aria-hidden="true">Z</span>
+                                    </>
+                                ) : qrState === 'expired' || qrState === 'error' ? (
+                                    <button
+                                        type="button"
+                                        className="pg-qr-refresh"
+                                        onClick={() => setQrRefreshTick((n) => n + 1)}
+                                        aria-label="Refresh QR code"
+                                        title="Refresh QR code"
+                                    >
+                                        <FiRefreshCw size={18} />
+                                        <span>Retry</span>
+                                    </button>
+                                ) : (
+                                    <div className="pg-qr-spinner" aria-label="Generating QR code" />
+                                )}
                             </div>
-                        </Link>
+                        </div>
 
                         <div className="pg-card-footer">
                             New here?
@@ -1447,6 +1732,34 @@ export default function Playground() {
 
     return (
         <div className="page-container fade-in">
+            {/* QR Approval Toast Banner on Phone */}
+            {qrApproveStatus && (
+                <div style={{
+                    display: 'flex',
+                    alignItems: 'center',
+                    gap: '10px',
+                    padding: '12px 16px',
+                    marginBottom: '16px',
+                    borderRadius: '12px',
+                    background: qrApproveStatus.state === 'error' ? 'rgba(220,38,38,0.1)' : 'rgba(22,163,74,0.1)',
+                    border: `1px solid ${qrApproveStatus.state === 'error' ? 'rgba(220,38,38,0.3)' : 'rgba(22,163,74,0.3)'}`,
+                    color: qrApproveStatus.state === 'error' ? 'var(--accent-danger)' : '#15803d',
+                    fontSize: '13.5px',
+                    fontWeight: 600,
+                }}>
+                    {qrApproveStatus.state === 'error' ? <FiAlertCircle size={18} /> : <FiCheckCircle size={18} />}
+                    <span style={{ flex: 1 }}>{qrApproveStatus.message}</span>
+                    <button
+                        type="button"
+                        onClick={() => setQrApproveStatus(null)}
+                        aria-label="Dismiss"
+                        style={{ background: 'none', border: 'none', color: 'inherit', cursor: 'pointer', display: 'flex', padding: '2px' }}
+                    >
+                        <FiX size={16} />
+                    </button>
+                </div>
+            )}
+
             {/* Welcome & Status Bar */}
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '20px', flexWrap: 'wrap', gap: '12px' }}>
                 <div>
