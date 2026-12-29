@@ -3,7 +3,12 @@ import { NavLink, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { useStudentAuth } from '../context/StudentAuthContext';
 import { useTheme } from '../context/ThemeContext';
-import { FiHome, FiAward, FiBarChart2, FiLogOut, FiSettings, FiType, FiRadio, FiSun, FiMoon, FiMenu, FiX, FiUsers, FiPlay, FiUserPlus, FiPackage, FiClipboard, FiActivity, FiCalendar, FiUser, FiFileText, FiShield, FiChevronDown } from 'react-icons/fi';
+import {
+    LuHouse, LuTrophy, LuChartColumn, LuLogOut, LuSettings, LuKeyboard,
+    LuRadio, LuSun, LuMoon, LuMenu, LuX, LuUsers, LuPlay, LuUserPlus,
+    LuLayers, LuClipboardList, LuActivity, LuCalendar, LuUser, LuFileText,
+    LuShieldCheck, LuChevronDown, LuDownload, LuCodeXml, LuWallet
+} from 'react-icons/lu';
 
 export default function Navbar() {
     const { user, isAdmin, logout } = useAuth();
@@ -21,15 +26,15 @@ export default function Navbar() {
     const closeSidebar = () => setSidebarOpen(false);
 
     const links = [
-        { to: '/', icon: <FiHome size={15} />, label: 'Home', end: true },
-        { to: '/practice', icon: <FiType size={15} />, label: 'Practice' },
-        { to: '/playground', icon: <FiPlay size={15} />, label: 'Playground' },
-        { to: '/live', icon: <FiRadio size={15} />, label: 'Live' },
-        { to: '/leaderboard', icon: <FiAward size={15} />, label: 'Rankings' },
-        { to: '/compare', icon: <FiBarChart2 size={15} />, label: 'Compare' },
-        { to: '/winners', icon: <FiAward size={15} />, label: 'Winners' },
-        { to: '/events', icon: <FiCalendar size={15} />, label: 'Events' },
-        { to: '/enroll', icon: <FiUserPlus size={15} />, label: 'Enroll Now' },
+        { to: '/', icon: <LuHouse size={16} strokeWidth={1.8} />, label: 'Home', end: true },
+        { to: '/practice', icon: <LuKeyboard size={16} strokeWidth={1.8} />, label: 'Practice' },
+        { to: '/playground', icon: <LuPlay size={16} strokeWidth={1.8} />, label: 'Playground' },
+        { to: '/live', icon: <LuRadio size={16} strokeWidth={1.8} />, label: 'Live' },
+        { to: '/leaderboard', icon: <LuTrophy size={16} strokeWidth={1.8} />, label: 'Rankings' },
+        { to: '/compare', icon: <LuChartColumn size={16} strokeWidth={1.8} />, label: 'Compare' },
+        { to: '/winners', icon: <LuTrophy size={16} strokeWidth={1.8} />, label: 'Winners' },
+        { to: '/events', icon: <LuCalendar size={16} strokeWidth={1.8} />, label: 'Events' },
+        { to: '/enroll', icon: <LuUserPlus size={16} strokeWidth={1.8} />, label: 'Enroll Now' },
     ];
 
     const dropdownItemStyle = {
@@ -106,10 +111,10 @@ export default function Navbar() {
                     }}
                 >
                     <span style={{ display: 'inline-flex', alignItems: 'center', gap: '6px' }}>
-                        <FiUser size={15} />
+                        <LuUser size={15} strokeWidth={1.8} />
                         <span>Account</span>
                     </span>
-                    <FiChevronDown size={14} style={{ transform: open ? 'rotate(180deg)' : 'none', transition: 'transform 0.18s ease' }} />
+                    <LuChevronDown size={14} style={{ transform: open ? 'rotate(180deg)' : 'none', transition: 'transform 0.18s ease' }} />
                 </button>
 
                 {open && (
@@ -140,7 +145,7 @@ export default function Navbar() {
                                 onMouseEnter={e => { e.currentTarget.style.background = 'var(--bg-input)'; }}
                                 onMouseLeave={e => { e.currentTarget.style.background = 'transparent'; }}
                             >
-                                <FiSettings size={15} style={{ color: 'var(--accent-primary)' }} />
+                                <LuSettings size={15} strokeWidth={1.8} style={{ color: 'var(--accent-primary)' }} />
                                 <span>Admin Dashboard</span>
                             </NavLink>
                         )}
@@ -152,7 +157,7 @@ export default function Navbar() {
                                 onMouseEnter={e => { e.currentTarget.style.background = 'var(--bg-input)'; }}
                                 onMouseLeave={e => { e.currentTarget.style.background = 'transparent'; }}
                             >
-                                <FiActivity size={15} style={{ color: 'var(--accent-primary)' }} />
+                                <LuActivity size={15} strokeWidth={1.8} style={{ color: 'var(--accent-primary)' }} />
                                 <span>Student Dashboard</span>
                             </NavLink>
                         )}
@@ -163,20 +168,24 @@ export default function Navbar() {
                             onMouseEnter={e => { e.currentTarget.style.background = 'var(--bg-input)'; }}
                             onMouseLeave={e => { e.currentTarget.style.background = 'transparent'; }}
                         >
-                            <FiUser size={15} style={{ color: 'var(--text-secondary)' }} />
+                            <LuUser size={15} strokeWidth={1.8} style={{ color: 'var(--text-secondary)' }} />
                             <span>Profile</span>
                         </NavLink>
-                        <div style={{ height: '1px', background: 'var(--bg-glass-border)', margin: '4px 6px' }} />
-                        <button
-                            type="button"
-                            onClick={() => { setOpen(false); handleLogout(); }}
-                            style={{ ...dropdownItemStyle, color: 'var(--accent-danger)' }}
-                            onMouseEnter={e => { e.currentTarget.style.background = 'rgba(220,38,38,0.08)'; }}
-                            onMouseLeave={e => { e.currentTarget.style.background = 'transparent'; }}
-                        >
-                            <FiLogOut size={15} />
-                            <span>Logout</span>
-                        </button>
+                        {!inSidebar && (
+                            <>
+                                <div style={{ height: '1px', background: 'var(--bg-glass-border)', margin: '4px 6px' }} />
+                                <button
+                                    type="button"
+                                    onClick={() => { setOpen(false); handleLogout(); }}
+                                    style={{ ...dropdownItemStyle, color: 'var(--accent-danger)' }}
+                                    onMouseEnter={e => { e.currentTarget.style.background = 'rgba(220,38,38,0.08)'; }}
+                                    onMouseLeave={e => { e.currentTarget.style.background = 'transparent'; }}
+                                >
+                                    <LuLogOut size={15} strokeWidth={1.8} />
+                                    <span>Logout</span>
+                                </button>
+                            </>
+                        )}
                     </div>
                 )}
             </div>
@@ -184,20 +193,20 @@ export default function Navbar() {
     }
 
     const adminLinks = [
-        { to: '/admin', icon: <FiSettings size={18} />, label: 'Dashboard' },
-        { to: '/admin/students', icon: <FiUsers size={18} />, label: 'Students' },
-        { to: '/admin/batches', icon: <FiPackage size={18} />, label: 'Batches' },
-        { to: '/admin/playground', icon: <FiPlay size={18} />, label: 'Playground Control' },
-        { to: '/live/dashboard', icon: <FiActivity size={18} />, label: 'Live Dashboard' },
-        { to: '/admin/events', icon: <FiCalendar size={18} />, label: 'Event Manager' },
-        { to: '/admin/winners', icon: <FiAward size={18} />, label: 'Winner Manager' },
-        { to: '/admin/enrollments', icon: <FiClipboard size={18} />, label: 'Enrollments' },
-        { to: '/admin/analytics', icon: <FiBarChart2 size={18} />, label: 'Analytics' },
-        { to: '/admin/competition-reports', icon: <FiFileText size={18} />, label: 'Reports' },
-        { to: '/admin/finance', icon: <FiAward size={18} />, label: 'Finance' },
-        { to: '/admin/audit-logs', icon: <FiShield size={18} />, label: 'Audit Logs' },
-        { to: '/admin/session-history', icon: <FiActivity size={18} />, label: 'Sessions' },
-        { to: '/admin/profile', icon: <FiUser size={18} />, label: 'Profile' },
+        { to: '/admin', icon: <LuSettings size={17} strokeWidth={1.8} />, label: 'Dashboard' },
+        { to: '/admin/students', icon: <LuUsers size={17} strokeWidth={1.8} />, label: 'Students' },
+        { to: '/admin/batches', icon: <LuLayers size={17} strokeWidth={1.8} />, label: 'Batches' },
+        { to: '/admin/playground', icon: <LuPlay size={17} strokeWidth={1.8} />, label: 'Playground Control' },
+        { to: '/live/dashboard', icon: <LuActivity size={17} strokeWidth={1.8} />, label: 'Live Dashboard' },
+        { to: '/admin/events', icon: <LuCalendar size={17} strokeWidth={1.8} />, label: 'Event Manager' },
+        { to: '/admin/winners', icon: <LuTrophy size={17} strokeWidth={1.8} />, label: 'Winner Manager' },
+        { to: '/admin/enrollments', icon: <LuClipboardList size={17} strokeWidth={1.8} />, label: 'Enrollments' },
+        { to: '/admin/analytics', icon: <LuChartColumn size={17} strokeWidth={1.8} />, label: 'Analytics' },
+        { to: '/admin/competition-reports', icon: <LuFileText size={17} strokeWidth={1.8} />, label: 'Reports' },
+        { to: '/admin/finance', icon: <LuWallet size={17} strokeWidth={1.8} />, label: 'Finance' },
+        { to: '/admin/audit-logs', icon: <LuShieldCheck size={17} strokeWidth={1.8} />, label: 'Audit Logs' },
+        { to: '/admin/session-history', icon: <LuActivity size={17} strokeWidth={1.8} />, label: 'Sessions' },
+        { to: '/admin/profile', icon: <LuUser size={17} strokeWidth={1.8} />, label: 'Profile' },
     ];
 
 
@@ -232,18 +241,18 @@ export default function Navbar() {
                     <NavLink className="nav-link" to="/download">Download</NavLink>
                     {user && isAdmin() && (
                         <NavLink to="/admin" className={({ isActive }) => `nav-link ${isActive ? 'active' : ''}`}>
-                            <FiSettings size={15} />
+                            <LuSettings size={15} strokeWidth={1.8} />
                             <span className="nav-text">Admin</span>
                         </NavLink>
                     )}
                     <AccountDropdown />
                     <button type="button" onClick={toggleTheme} className="theme-toggle" title={isDark ? 'Light Mode' : 'Dark Mode'} aria-label={isDark ? 'Switch to light mode' : 'Switch to dark mode'}>
-                        {isDark ? <FiSun size={17} /> : <FiMoon size={17} />}
+                        {isDark ? <LuSun size={17} strokeWidth={1.8} /> : <LuMoon size={17} strokeWidth={1.8} />}
                     </button>
 
                     {user && (
                         <button type="button" onClick={handleLogout} className="nav-link" title="Logout" aria-label="Logout" style={{ border: 'none', cursor: 'pointer' }}>
-                            <FiLogOut size={17} />
+                            <LuLogOut size={17} strokeWidth={1.8} />
                         </button>
                     )}
                 </div>
@@ -251,10 +260,10 @@ export default function Navbar() {
                 {/* Mobile Menu Button */}
                 <div className="navbar-mobile">
                     <button type="button" onClick={toggleTheme} className="theme-toggle" aria-label={isDark ? 'Switch to light mode' : 'Switch to dark mode'}>
-                        {isDark ? <FiSun size={17} /> : <FiMoon size={17} />}
+                        {isDark ? <LuSun size={17} strokeWidth={1.8} /> : <LuMoon size={17} strokeWidth={1.8} />}
                     </button>
                     <button type="button" onClick={() => setSidebarOpen(true)} className="btn-icon" aria-label="Open navigation menu" style={{ border: 'none' }}>
-                        <FiMenu size={22} />
+                        <LuMenu size={22} strokeWidth={1.8} />
                     </button>
                 </div>
             </nav>
@@ -282,7 +291,7 @@ export default function Navbar() {
                         <span className="navbar-logo">Z Typers</span>
                     </div>
                     <button type="button" onClick={closeSidebar} className="btn-icon" aria-label="Close navigation menu" style={{ border: 'none' }}>
-                        <FiX size={22} />
+                        <LuX size={22} strokeWidth={1.8} />
                     </button>
                 </div>
 
@@ -313,20 +322,20 @@ export default function Navbar() {
                     <div className="sidebar-divider" />
                     <NavLink to="/download" onClick={closeSidebar}
                         className={({ isActive }) => `sidebar-link ${isActive ? 'active' : ''}`}>
-                        <FiPlay size={18} />
+                        <LuDownload size={17} strokeWidth={1.8} />
                         <span>Download App</span>
                     </NavLink>
                     <AccountDropdown inSidebar />
                     <NavLink to="/about-developer" onClick={closeSidebar}
                         className={({ isActive }) => `sidebar-link ${isActive ? 'active' : ''}`}>
-                        <FiUsers size={18} />
+                        <LuCodeXml size={17} strokeWidth={1.8} />
                         <span>About Developer</span>
                     </NavLink>
                     {user && (
                         <>
                             <div className="sidebar-divider" />
-                            <button onClick={handleLogout} className="sidebar-link" style={{ border: 'none', background: 'none', width: '100%', cursor: 'pointer' }}>
-                                <FiLogOut size={18} />
+                            <button onClick={handleLogout} className="sidebar-link" style={{ border: 'none', background: 'none', width: '100%', cursor: 'pointer', color: 'var(--accent-danger)' }}>
+                                <LuLogOut size={17} strokeWidth={1.8} />
                                 <span>Logout</span>
                             </button>
                         </>
