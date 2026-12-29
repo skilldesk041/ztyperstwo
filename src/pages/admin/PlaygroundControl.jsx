@@ -632,10 +632,28 @@ export default function PlaygroundControl() {
                         <label className="input-label"> Difficulty Level</label>
                         <div style={{ display: 'flex', gap: '8px' }}>
                             {['easy', 'medium', 'hard'].map(d => (
-                                <button key={d} onClick={() => setForm({ ...form, difficulty: d })}
+                                <button
+                                    key={d}
+                                    type="button"
+                                    onClick={() => {
+                                        const newPara = selectedLength === 'any'
+                                            ? getParagraphForDuration({
+                                                durationSeconds: form.duration,
+                                                difficulty: d,
+                                                category: selectedCategory,
+                                                excludeText: form.paragraph,
+                                            })
+                                            : getShuffledParagraph({
+                                                difficulty: d,
+                                                length: selectedLength,
+                                                category: selectedCategory,
+                                                excludeText: form.paragraph,
+                                            });
+                                        setForm(prev => ({ ...prev, difficulty: d, paragraph: newPara }));
+                                    }}
                                     className={`btn ${form.difficulty === d ? 'btn-primary' : 'btn-secondary'}`}
                                     style={{ flex: 1, textTransform: 'capitalize', fontSize: '13px' }}>
-                                    {d === 'easy' ? '' : d === 'medium' ? '' : ''} {d}
+                                    {d}
                                 </button>
                             ))}
                         </div>
