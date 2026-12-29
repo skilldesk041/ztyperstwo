@@ -478,45 +478,6 @@ function Arena({ compId, retry }) {
     .slice(0, 8);
   return (
     <div className={"arena " + (full ? "presentation" : "")} ref={host}>
-      <header className="arena-hero">
-        <div className="hero-trophy">
-          <FiAward size={44} />
-        </div>
-        <div className="hero-content">
-          <span className={"hero-badge " + (live ? "is-live" : final ? "is-done" : "")}>
-            <span className="hero-dot" />
-            {status}
-          </span>
-          <h1>Live Arena</h1>
-          <h2>{title}</h2>
-          <div className="hero-meta">
-            <span>
-              <FiCalendar size={14} /> {shortDate}
-            </span>
-            {s.duration ? (
-              <span>
-                <FiClock size={14} /> {Math.round(s.duration / 60)} Minutes
-              </span>
-            ) : null}
-            {s.difficulty ? (
-              <span>
-                <FiBarChart2 size={14} /> {String(s.difficulty).toUpperCase()}
-              </span>
-            ) : null}
-            <span>
-              <FiUsers size={14} /> {participantTotal} Participants
-            </span>
-          </div>
-        </div>
-        <div className="tools hero-actions">
-          <button onClick={share}>
-            <FiShare2 size={15} /> Share
-          </button>
-          <button title="F8" onClick={toggle}>
-            <FiMaximize size={15} /> {full ? "Exit" : "Fullscreen"}
-          </button>
-        </div>
-      </header>
       {message && <output className="arena-toast">{message}</output>}
       {!participants && !final ? (
         <p className="arena-loading">Loading rankings…</p>
@@ -661,6 +622,9 @@ function Arena({ compId, retry }) {
                 <FiBarChart2 size={16} /> Export CSV
               </button>
             )}
+            <button title="F8" onClick={toggle}>
+              <FiMaximize size={16} /> <span>{full ? "Exit Fullscreen" : "Fullscreen"}</span>
+            </button>
             <button onClick={share}>
               <FiShare2 size={16} /> Share
             </button>
