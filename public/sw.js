@@ -1,5 +1,5 @@
 // Z Typers Service Worker — Firebase & Live Competition Safe
-const CACHE_VERSION = 'ztypers-static-v2';
+const CACHE_VERSION = 'ztypers-static-v4';
 const PRECACHE_URLS = [
   '/offline.html',
   '/manifest.webmanifest',
@@ -53,6 +53,22 @@ self.addEventListener('fetch', (event) => {
     BYPASS_HOSTS.some((h) => url.hostname.endsWith(h)) ||
     url.pathname.startsWith('/api/')
   ) {
+    return;
+  }
+
+  // Manifest: always Network-first so theme_color/display updates propagate cleanly
+  if (url.origin === self.location.origin && url.pathname === '/manifest.webmanifest') {
+    event.respondWith(
+      fetch(request, { cache: 'no-cache' })
+        .then((resp) => {
+          if (resp && resp.status === 200) {
+            const copy = resp.clone();
+            caches.open(CACHE_VERSION).then((c) => c.put(request, copy)).catch(() => {});
+          }
+          return resp;
+        })
+        .catch(() => caches.match(request))
+    );
     return;
   }
 
