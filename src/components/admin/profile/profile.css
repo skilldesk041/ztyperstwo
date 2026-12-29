@@ -320,8 +320,7 @@
 }
 
 .apc-quick-btn:hover {
-  border-color: var(--adm-primary);
-  transform: translateY(-1px);
+  background: var(--adm-surface-alt);
 }
 
 /* Switch */

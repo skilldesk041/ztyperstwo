@@ -411,7 +411,10 @@
   transition: transform 0.16s ease, box-shadow 0.16s ease, border-color 0.16s ease;
 }
 .zt-steps a:hover {
-  background: #f8fafc;
+  background: var(--bg-input, #f1f5f9);
+}
+[data-theme='dark'] .zt-steps a:hover {
+  background: rgba(255, 255, 255, 0.06);
 }
 .zt-steps .zt-step-icon {
   width: 68px;
@@ -701,10 +704,13 @@ body:has(.zt #live) .navbar a[href='/live']:after {
 }
 @media (prefers-reduced-motion: no-preference) {
   .zt :is(.zt-btn, .zt-card, article) {
-    transition: background-color 0.15s ease;
+    transition: background-color 0.15s ease, filter 0.15s ease;
   }
   .zt :is(.zt-card, article):hover {
-    background-color: #f8fafc;
+    filter: brightness(0.97);
+  }
+  [data-theme='dark'] .zt :is(.zt-card, article):hover {
+    filter: brightness(1.12);
   }
   .zt-btn:hover {
     filter: brightness(0.95);

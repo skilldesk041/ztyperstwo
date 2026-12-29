@@ -603,8 +603,6 @@
 
 .pg-submit:hover:not(:disabled) {
   background: linear-gradient(90deg, #0941c4 0%, #1556da 100%);
-  box-shadow: 0 12px 28px rgba(15, 82, 232, 0.38);
-  transform: translateY(-1px);
 }
 
 .pg-submit:disabled {
@@ -686,9 +684,7 @@
 }
 
 .pg-qr-card:hover {
-  border-color: #93c5fd;
-  box-shadow: 0 8px 22px rgba(15, 82, 232, 0.1);
-  transform: translateY(-1px);
+  background: #f0f6ff;
 }
 
 [data-theme="dark"] .pg-qr-card {

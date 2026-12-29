@@ -120,7 +120,12 @@ export default function SmartGroups() {
         if (firstActive) setLbGroupId(firstActive.id);
       }
     } catch (err) {
-      setError(err?.message || 'Failed to load Smart Groups data.');
+      const isPerm = err?.code === 'permission-denied' || String(err?.message || '').toLowerCase().includes('permission');
+      setError(
+        isPerm
+          ? 'permission-denied::Firestore rules for Smart Groups are not published yet. Copy firestore.spark.rules into Firebase Console (ztypers-testing → Firestore Database → Rules) and click Publish, then retry.'
+          : (err?.message || 'Failed to load Smart Groups data.'),
+      );
     } finally {
       setLoading(false);
     }
@@ -434,7 +439,16 @@ export default function SmartGroups() {
     );
   }
 
-  if (error) return <ErrorState message={error} onRetry={loadWorkspace} />;
+  if (error) {
+    const isPermError = error.startsWith('permission-denied::');
+    return (
+      <ErrorState
+        permissionDenied={isPermError}
+        message={isPermError ? error.replace('permission-denied::', '') : error}
+        onRetry={loadWorkspace}
+      />
+    );
+  }
 
   return (
     <div className="sg-page">

@@ -576,13 +576,11 @@
   background: var(--adm-surface-alt);
   border: 1px solid var(--adm-border);
   width: 210px;
-  transition: border-color 0.15s ease, box-shadow 0.15s ease, width 0.2s ease;
 }
 
 .adm-search-box:focus-within {
   border-color: var(--adm-primary);
-  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
-  width: 250px;
+  background: var(--adm-surface);
 }
 
 .adm-search-input {
@@ -593,6 +591,30 @@
   font-size: 12.5px;
   width: 100%;
   outline: none;
+}
+
+@media (max-width: 1400px) {
+  .adm-topnav-link {
+    padding: 6px 7px;
+    gap: 4px;
+    font-size: 12.5px;
+  }
+  .adm-search-box {
+    width: 168px;
+  }
+}
+
+@media (max-width: 1260px) {
+  .adm-topnav-link svg {
+    display: none;
+  }
+  .adm-topnav-link {
+    padding: 6px 6px;
+    font-size: 12px;
+  }
+  .adm-search-box {
+    width: 148px;
+  }
 }
 
 .adm-dropdown {
@@ -842,8 +864,7 @@
 }
 
 .adm-host-btn:hover {
-  transform: translateY(-1px);
-  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.2);
+  background: rgba(255, 255, 255, 0.92);
 }
 
 /* ==================== CARDS ==================== */
@@ -925,9 +946,7 @@
 }
 
 .adm-kpi-card:hover {
-  transform: translateY(-2px);
-  border-color: rgba(37, 99, 235, 0.35);
-  box-shadow: var(--adm-shadow-hover);
+  background: var(--adm-surface-alt);
 }
 
 .adm-kpi-icon {
@@ -1037,9 +1056,7 @@
 }
 
 .adm-qa-tile:hover {
-  transform: translateY(-2px);
-  border-color: rgba(37, 99, 235, 0.35);
-  box-shadow: 0 6px 14px rgba(15, 23, 42, 0.08);
+  background: var(--adm-surface-alt);
 }
 
 /* ==================== SERIES PILLS ==================== */
@@ -1159,8 +1176,7 @@
 }
 
 .adm-ops-row:hover {
-  border-color: var(--adm-primary);
-  transform: translateX(2px);
+  background: var(--adm-surface-alt);
 }
 
 .adm-ops-left {

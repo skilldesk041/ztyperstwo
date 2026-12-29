@@ -280,48 +280,18 @@ textarea:focus-visible {
   }
 }
 
-/* 14. Smooth Professional Animated Navbar & Topbar Icons */
+/* 14. Clean Navbar & Topbar Icon Hover (background/color only, no motion) */
 .navbar .nav-link svg,
 .adm-topnav-link svg,
 .theme-toggle svg,
 .adm-icon-btn svg,
 .adm-mobile-menu-btn svg {
-  transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), color 0.18s ease;
-  will-change: transform;
+  transition: color 0.15s ease;
 }
 
 .navbar .nav-link:hover svg,
 .adm-topnav-link:hover svg {
-  transform: translateY(-2px) scale(1.12);
   color: var(--accent-primary, #2563eb);
-}
-
-.navbar .nav-link.active svg,
-.adm-topnav-link.active svg {
-  transform: scale(1.06);
-}
-
-.theme-toggle:hover svg,
-.adm-icon-btn[aria-label*="theme"]:hover svg,
-.adm-icon-btn[aria-label*="Theme"]:hover svg {
-  transform: rotate(22deg) scale(1.12);
-}
-
-.adm-icon-btn[aria-label="Notifications"]:hover svg {
-  animation: ztBellRing 0.55s ease;
-}
-
-.adm-mobile-menu-btn:hover svg,
-.navbar-mobile .btn-icon:hover svg {
-  transform: scale(1.1);
-}
-
-@keyframes ztBellRing {
-  0%, 100% { transform: rotate(0deg); }
-  20% { transform: rotate(14deg); }
-  45% { transform: rotate(-12deg); }
-  70% { transform: rotate(7deg); }
-  85% { transform: rotate(-4deg); }
 }
 
 /* 13. Dedicated print stylesheet (preserves certificates & reports) */

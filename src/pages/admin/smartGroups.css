@@ -163,8 +163,7 @@
 }
 
 .sg-group-card:hover {
-  transform: translateY(-2px);
-  box-shadow: var(--adm-shadow-hover);
+  background: var(--adm-surface-alt);
 }
 
 .sg-group-band {

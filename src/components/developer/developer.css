@@ -131,8 +131,7 @@
 }
 
 .devp-btn-hero-primary:hover {
-  filter: brightness(1.08);
-  transform: translateY(-1px);
+  filter: brightness(1.06);
   color: #ffffff;
 }
 
@@ -459,9 +458,7 @@
 }
 
 .devp-skill-pill:hover {
-  transform: translateY(-2px);
-  border-color: rgba(37, 99, 235, 0.35);
-  box-shadow: var(--shadow-sm);
+  background: var(--bg-input);
 }
 
 /* ===== PROJECTS GRID ===== */
@@ -486,9 +483,7 @@
 }
 
 .devp-project-card:hover {
-  transform: translateY(-3px);
-  box-shadow: var(--shadow-md);
-  border-color: rgba(37, 99, 235, 0.35);
+  background: var(--bg-input);
 }
 
 .devp-project-card.tone-blue { background: linear-gradient(180deg, rgba(37, 99, 235, 0.08), var(--bg-secondary) 75%); }
@@ -693,8 +688,7 @@
 }
 
 .devp-preview-link-card:hover {
-  border-color: var(--accent-primary);
-  transform: translateY(-2px);
+  background: var(--bg-input);
 }
 
 /* ===== TIMELINE ===== */
@@ -779,9 +773,7 @@
 }
 
 .devp-social-card:hover {
-  transform: translateY(-2px);
-  border-color: var(--accent-primary);
-  box-shadow: var(--shadow-sm);
+  background: var(--bg-input);
 }
 
 /* ===== SBCI INSTITUTE ===== */
