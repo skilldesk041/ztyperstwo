@@ -312,6 +312,74 @@
   gap: 2px;
 }
 
+.adm-version-badge {
+  margin-top: 6px;
+  padding: 8px 10px;
+  border-radius: 10px;
+  border: 1px solid var(--adm-sidebar-border);
+  background: var(--adm-surface-alt, rgba(15, 23, 42, 0.03));
+  font-family: var(--font-mono, ui-monospace, SFMono-Regular, Menlo, monospace);
+  font-size: 11px;
+  color: var(--adm-text-muted, #64748b);
+  line-height: 1.35;
+}
+
+.adm-version-full {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.adm-version-compact {
+  display: none;
+  text-align: center;
+  font-weight: 600;
+  font-size: 10.5px;
+}
+
+.adm-version-env {
+  display: inline-flex;
+  align-items: center;
+  width: fit-content;
+  padding: 1px 6px;
+  border-radius: 999px;
+  font-size: 9.5px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+
+.adm-version-env.is-live {
+  background: rgba(16, 185, 129, 0.14);
+  color: #059669;
+}
+
+.adm-version-env.is-local {
+  background: rgba(245, 158, 11, 0.16);
+  color: #b45309;
+}
+
+.adm-version-text {
+  font-weight: 600;
+  color: var(--adm-text, #0f172a);
+}
+
+.adm-version-time {
+  font-size: 10px;
+  opacity: 0.8;
+}
+
+.adm-shell.collapsed .adm-version-full {
+  display: none;
+}
+
+.adm-shell.collapsed .adm-version-compact {
+  display: block;
+}
+
+.adm-shell.collapsed .adm-version-badge {
+  padding: 6px 4px;
+}
+
 .adm-shell.collapsed .adm-brand-text,
 .adm-shell.collapsed .adm-nav-label,
 .adm-shell.collapsed .adm-nav-chevron,
@@ -1400,6 +1468,15 @@
   }
   .adm-shell.collapsed .adm-submenu {
     display: flex;
+  }
+  .adm-shell.collapsed .adm-version-full {
+    display: flex;
+  }
+  .adm-shell.collapsed .adm-version-compact {
+    display: none;
+  }
+  .adm-shell.collapsed .adm-version-badge {
+    padding: 8px 10px;
   }
   .adm-shell.collapsed .adm-sidebar-brand {
     flex-direction: row;

@@ -10,6 +10,7 @@ import {
     LuShieldCheck, LuChevronDown, LuDownload, LuCodeXml, LuWallet, LuQrCode
 } from 'react-icons/lu';
 import QrScannerModal from './QrScannerModal';
+import { APP_BUILD_TIME, APP_ENV, APP_VERSION_LABEL } from '../lib/appVersion';
 
 export default function Navbar() {
     const { user, isAdmin, logout } = useAuth();
@@ -511,6 +512,40 @@ export default function Navbar() {
                             </button>
                         </>
                     )}
+                </div>
+                <div
+                    title={`${APP_ENV} · ${APP_VERSION_LABEL} · Built ${APP_BUILD_TIME}`}
+                    style={{
+                        borderTop: '1px solid var(--bg-glass-border)',
+                        padding: '10px 14px calc(12px + env(safe-area-inset-bottom, 0px))',
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'space-between',
+                        gap: '8px',
+                        background: 'var(--bg-secondary)',
+                        fontFamily: 'var(--font-mono, ui-monospace, SFMono-Regular, Menlo, monospace)',
+                        fontSize: '11px',
+                        color: 'var(--text-secondary)',
+                        flexShrink: 0,
+                    }}
+                >
+                    <span style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', fontWeight: 600, color: 'var(--text-primary)' }}>
+                        <span
+                            style={{
+                                padding: '1px 6px',
+                                borderRadius: '999px',
+                                fontSize: '9.5px',
+                                fontWeight: 700,
+                                letterSpacing: '0.04em',
+                                background: APP_ENV === 'LOCAL' ? 'rgba(245, 158, 11, 0.16)' : 'rgba(16, 185, 129, 0.14)',
+                                color: APP_ENV === 'LOCAL' ? '#b45309' : '#059669',
+                            }}
+                        >
+                            {APP_ENV}
+                        </span>
+                        <span>{APP_VERSION_LABEL}</span>
+                    </span>
+                    <span style={{ fontSize: '10px', opacity: 0.85, whiteSpace: 'nowrap' }}>{APP_BUILD_TIME}</span>
                 </div>
             </div>
             <QrScannerModal

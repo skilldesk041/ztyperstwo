@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
+import { APP_BUILD_TIME, APP_ENV, APP_VERSION_LABEL, APP_VERSION_SHORT } from '../../lib/appVersion';
 import {
   FiActivity,
   FiAward,
@@ -333,6 +334,20 @@ export default function AdminSidebar({
           <span className="adm-nav-item-icon"><FiLogOut size={16} /></span>
           <span className="adm-nav-label">Logout</span>
         </button>
+        <div
+          className="adm-version-badge"
+          title={`${APP_ENV} · ${APP_VERSION_LABEL} · Built ${APP_BUILD_TIME}`}
+          aria-label={`App version ${APP_VERSION_LABEL}`}
+        >
+          <span className="adm-version-full">
+            <span className={`adm-version-env ${APP_ENV === 'LOCAL' ? 'is-local' : 'is-live'}`}>
+              {APP_ENV}
+            </span>
+            <span className="adm-version-text">{APP_VERSION_LABEL}</span>
+            <span className="adm-version-time">{APP_BUILD_TIME}</span>
+          </span>
+          <span className="adm-version-compact">{APP_VERSION_SHORT}</span>
+        </div>
       </div>
     </aside>
   );
