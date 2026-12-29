@@ -1,6 +1,25 @@
 import { useState, useEffect, createElement } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import {
+  LuHouse,
+  LuKeyboard,
+  LuPlay,
+  LuRadio,
+  LuTrophy,
+  LuChartColumn,
+  LuCalendar,
+  LuUserPlus,
+  LuLogIn,
+  LuDownload,
+  LuAward,
+  LuCodeXml,
+  LuGlobe,
+  LuMail,
+  LuExternalLink,
+  LuSmartphone,
+  LuChevronRight,
+} from 'react-icons/lu';
+import {
   FaBolt,
   FaTrophy,
   FaSignal,
@@ -77,6 +96,37 @@ function Go({ to, children, ...props }) {
     </Link>
   );
 }
+const footerIconByPath = (url = '') => {
+  const path = String(url).toLowerCase();
+  if (path === '/' || path.includes('home')) return LuHouse;
+  if (path.includes('practice')) return LuKeyboard;
+  if (path.includes('playground')) return LuPlay;
+  if (path.includes('live')) return LuRadio;
+  if (path.includes('winner')) return LuAward;
+  if (path.includes('leader') || path.includes('rank')) return LuTrophy;
+  if (path.includes('compare')) return LuChartColumn;
+  if (path.includes('event')) return LuCalendar;
+  if (path.includes('enroll') || path.includes('register')) return LuUserPlus;
+  if (path.includes('login')) return LuLogIn;
+  if (path.includes('download')) return LuDownload;
+  if (path.includes('developer') || path.includes('about')) return LuCodeXml;
+  if (path.includes('mailto:')) return LuMail;
+  return LuChevronRight;
+};
+
+const footerLinkStyle = {
+  display: 'flex',
+  alignItems: 'center',
+  gap: '7px',
+  width: 'fit-content',
+};
+
+const footerInlineLinkStyle = {
+  display: 'inline-flex',
+  alignItems: 'center',
+  gap: '5px',
+};
+
 export default function Landing() {
   const data = useHome();
   useEffect(() => {
@@ -551,8 +601,16 @@ export function HomeView({
             </h2>
             <p>Typing practice and competitions for students and educators.</p>
             {c.social.map(([name, url]) => (
-              <a key={url} rel="noopener noreferrer" href={url}>
-                {name}
+              <a key={url} rel="noopener noreferrer" href={url} style={footerLinkStyle}>
+                {String(url).startsWith('mailto:') ? (
+                  <LuMail size={15} strokeWidth={1.8} />
+                ) : String(name).toLowerCase().includes('app') ? (
+                  <LuSmartphone size={15} strokeWidth={1.8} />
+                ) : (
+                  <LuGlobe size={15} strokeWidth={1.8} />
+                )}
+                <span>{name}</span>
+                <LuExternalLink size={12} strokeWidth={1.8} style={{ opacity: 0.7 }} />
               </a>
             ))}
           </div>
@@ -566,14 +624,18 @@ export function HomeView({
                     (!['/register', '/enroll', '/login'].includes(x[2]) ||
                       guest),
                 )
-                .map(([, t, url]) => (
-                  <Go key={t} to={destination(url)}>
-                    {t}
-                  </Go>
-                ))}
+                .map(([, t, url]) => {
+                  const Icon = footerIconByPath(url || t);
+                  return (
+                    <Go key={t} to={destination(url)} style={footerLinkStyle}>
+                      <Icon size={14} strokeWidth={1.8} style={{ flexShrink: 0, opacity: 0.85 }} />
+                      <span>{t}</span>
+                    </Go>
+                  );
+                })}
             </div>
           ))}
-          <Link to="/download">
+          <Link to="/download" style={{ display: 'inline-flex', flexDirection: 'column', alignItems: 'center', gap: '8px' }}>
             <img
               loading="lazy"
               src="/download-qr.svg"
@@ -581,12 +643,18 @@ export function HomeView({
               height="96"
               alt="Scan to open the Z Typers download page"
             />
-            Get the App
+            <span style={footerLinkStyle}>
+              <LuDownload size={15} strokeWidth={1.8} />
+              <span>Get the App</span>
+            </span>
           </Link>
         </div>
-        <small>
-          © {new Date(time).getFullYear()} Z Typers · Built by{' '}
-          <Link to="/about-developer">Vinkal Prajapati</Link>
+        <small style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', flexWrap: 'wrap', gap: '6px', width: '100%' }}>
+          <span>© {new Date(time).getFullYear()} Z Typers · Built by</span>
+          <Link to="/about-developer" style={footerInlineLinkStyle}>
+            <LuCodeXml size={14} strokeWidth={1.8} />
+            <span>Vinkal Prajapati</span>
+          </Link>
         </small>
       </footer>
     </div>

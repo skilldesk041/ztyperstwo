@@ -238,7 +238,10 @@ export default function Navbar() {
                         </NavLink>
                     ))}
 
-                    <NavLink className="nav-link" to="/download">Download</NavLink>
+                    <NavLink className={({ isActive }) => `nav-link ${isActive ? 'active' : ''}`} to="/download">
+                        <LuDownload size={15} strokeWidth={1.8} />
+                        <span className="nav-text">Download</span>
+                    </NavLink>
                     {user && isAdmin() && (
                         <NavLink to="/admin" className={({ isActive }) => `nav-link ${isActive ? 'active' : ''}`}>
                             <LuSettings size={15} strokeWidth={1.8} />

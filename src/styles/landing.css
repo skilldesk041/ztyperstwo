@@ -495,15 +495,18 @@
   border-color: #97aff4;
 }
 .navbar .navbar-desktop .nav-link:has(.nav-text) svg {
-  display: none;
+  display: inline-flex;
+  flex-shrink: 0;
 }
 .navbar .navbar-desktop .nav-link {
-  font-weight: 650;
-  padding: 8px;
+  font-weight: 500;
+  padding: 7px 9px;
   white-space: nowrap;
+  gap: 5px;
+  font-size: 13px;
 }
 .navbar .navbar-desktop {
-  gap: 6px;
+  gap: 4px;
 }
 body:has(.zt #live) .navbar a[href='/live']:after {
   content: '';
@@ -512,7 +515,7 @@ body:has(.zt #live) .navbar a[href='/live']:after {
   border-radius: 50%;
   background: #ef1741;
 }
-@media (max-width: 1150px) {
+@media (max-width: 1280px) {
   .navbar .navbar-desktop {
     display: none !important;
   }
