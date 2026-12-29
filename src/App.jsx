@@ -41,7 +41,7 @@ const EventManager = lazy(() => import('./pages/admin/EventManager'));
 const EventAnalytics = lazy(() => import('./pages/admin/EventAnalytics'));
 const SuperAdminLogin = lazy(() => import('./pages/admin/SuperAdminLogin'));
 const SuperAdminDashboard = lazy(() => import('./pages/admin/SuperAdminDashboard'));
-import { StudentAuthProvider } from './context/StudentAuthContext';
+import { StudentAuthProvider, useStudentAuth } from './context/StudentAuthContext';
 const StudentDashboard = lazy(() => import('./pages/student/StudentDashboard'));
 const PracticeHistory = lazy(() => import('./pages/student/PracticeHistory'));
 const CompetitionHistory = lazy(() => import('./pages/student/CompetitionHistory'));
@@ -63,9 +63,19 @@ const AdminLayout = lazy(() => import('./components/admin/AdminLayout'));
 
 function AdminRoute({ children }) {
   const { user, isAdmin, loading } = useAuth();
+  const { student } = useStudentAuth();
   if (loading) return <div className="page-container" style={{ textAlign: 'center', paddingTop: '100px' }}><div className="timer">Loading...</div></div>;
+  // Never expose /admin while a student session is active in the browser.
+  if (student) return <Navigate to="/student/dashboard" replace />;
   if (!user || !isAdmin()) return <Navigate to="/login" />;
   return <AdminLayout>{children}</AdminLayout>;
+}
+
+function AdminLoginRoute() {
+  const { user, isAdmin } = useAuth();
+  const { student } = useStudentAuth();
+  if (student) return <Navigate to="/student/dashboard" replace />;
+  return user && isAdmin() ? <Navigate to="/admin" /> : <Login />;
 }
 
 function SuperAdminRoute({ children }) {
@@ -139,8 +149,8 @@ export default function App() {
         <Route path="/student/profile" element={<StudentProfile />} />
 
         {/* Admin auth */}
-        <Route path="/login" element={user && isAdmin() ? <Navigate to="/admin" /> : <Login />} />
-        <Route path="/register" element={user && isAdmin() ? <Navigate to="/admin" /> : <Navigate to="/login" replace />} />
+        <Route path="/login" element={<AdminLoginRoute />} />
+        <Route path="/register" element={<Navigate to="/login" replace />} />
 
         {/* Protected routes */}
         <Route path="/compete/:compId" element={<Compete />} />

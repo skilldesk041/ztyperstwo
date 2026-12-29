@@ -13,15 +13,21 @@ import QrScannerModal from './QrScannerModal';
 
 export default function Navbar() {
     const { user, isAdmin, logout } = useAuth();
-    const { student, deviceToken } = useStudentAuth();
+    const { student, deviceToken, studentLogout } = useStudentAuth();
     const { isDark, toggleTheme } = useTheme();
     const navigate = useNavigate();
     const [sidebarOpen, setSidebarOpen] = useState(false);
     const [scannerOpen, setScannerOpen] = useState(false);
+    const showAdminNav = !student && Boolean(user && isAdmin());
 
     const handleLogout = async () => {
-        await logout();
         setSidebarOpen(false);
+        if (student) {
+            await studentLogout(true);
+            navigate('/playground');
+            return;
+        }
+        await logout();
         navigate('/');
     };
 
@@ -229,7 +235,7 @@ export default function Navbar() {
                             gap: '2px',
                         }}
                     >
-                        {isAdmin() && (
+                        {showAdminNav && (
                             <NavLink
                                 to="/admin"
                                 onClick={closeMenu}
@@ -242,16 +248,38 @@ export default function Navbar() {
                             </NavLink>
                         )}
                         {student && (
-                            <NavLink
-                                to="/student/dashboard"
-                                onClick={closeMenu}
-                                style={dropdownItemStyle}
-                                onMouseEnter={e => { e.currentTarget.style.background = 'var(--bg-input)'; }}
-                                onMouseLeave={e => { e.currentTarget.style.background = 'transparent'; }}
-                            >
-                                <LuActivity size={15} strokeWidth={1.8} style={{ color: 'var(--accent-primary)' }} />
-                                <span>Student Dashboard</span>
-                            </NavLink>
+                            <>
+                                <NavLink
+                                    to="/student/dashboard"
+                                    onClick={closeMenu}
+                                    style={dropdownItemStyle}
+                                    onMouseEnter={e => { e.currentTarget.style.background = 'var(--bg-input)'; }}
+                                    onMouseLeave={e => { e.currentTarget.style.background = 'transparent'; }}
+                                >
+                                    <LuActivity size={15} strokeWidth={1.8} style={{ color: 'var(--accent-primary)' }} />
+                                    <span>Student Dashboard</span>
+                                </NavLink>
+                                <NavLink
+                                    to="/student/practice-history"
+                                    onClick={closeMenu}
+                                    style={dropdownItemStyle}
+                                    onMouseEnter={e => { e.currentTarget.style.background = 'var(--bg-input)'; }}
+                                    onMouseLeave={e => { e.currentTarget.style.background = 'transparent'; }}
+                                >
+                                    <LuKeyboard size={15} strokeWidth={1.8} style={{ color: 'var(--text-secondary)' }} />
+                                    <span>Practice History</span>
+                                </NavLink>
+                                <NavLink
+                                    to="/student/competition-history"
+                                    onClick={closeMenu}
+                                    style={dropdownItemStyle}
+                                    onMouseEnter={e => { e.currentTarget.style.background = 'var(--bg-input)'; }}
+                                    onMouseLeave={e => { e.currentTarget.style.background = 'transparent'; }}
+                                >
+                                    <LuTrophy size={15} strokeWidth={1.8} style={{ color: 'var(--text-secondary)' }} />
+                                    <span>Competition History</span>
+                                </NavLink>
+                            </>
                         )}
                         <NavLink
                             to={student ? '/student/profile' : '/profile'}
@@ -283,6 +311,15 @@ export default function Navbar() {
             </div>
         );
     }
+
+    const studentPortalLinks = [
+        { to: '/student/dashboard', icon: <LuActivity size={17} strokeWidth={1.8} />, label: 'Dashboard' },
+        { to: '/student/practice-history', icon: <LuKeyboard size={17} strokeWidth={1.8} />, label: 'Practice History' },
+        { to: '/student/competition-history', icon: <LuTrophy size={17} strokeWidth={1.8} />, label: 'Competition History' },
+        { to: '/student/analytics', icon: <LuChartColumn size={17} strokeWidth={1.8} />, label: 'Analytics' },
+        { to: '/student/achievements', icon: <LuClipboardList size={17} strokeWidth={1.8} />, label: 'Achievements' },
+        { to: '/student/profile', icon: <LuUser size={17} strokeWidth={1.8} />, label: 'My Profile' },
+    ];
 
     const adminLinks = [
         { to: '/admin', icon: <LuSettings size={17} strokeWidth={1.8} />, label: 'Dashboard' },
@@ -334,7 +371,7 @@ export default function Navbar() {
                         <LuDownload size={15} strokeWidth={1.8} />
                         <span className="nav-text">Download</span>
                     </NavLink>
-                    {user && isAdmin() && (
+                    {showAdminNav && (
                         <NavLink to="/admin" className={({ isActive }) => `nav-link ${isActive ? 'active' : ''}`}>
                             <LuSettings size={15} strokeWidth={1.8} />
                             <span className="nav-text">Admin</span>
@@ -345,7 +382,7 @@ export default function Navbar() {
                         {isDark ? <LuSun size={17} strokeWidth={1.8} /> : <LuMoon size={17} strokeWidth={1.8} />}
                     </button>
 
-                    {user && (
+                    {(showAdminNav || (user && !student)) && (
                         <button type="button" onClick={handleLogout} className="nav-link" title="Logout" aria-label="Logout" style={{ border: 'none', cursor: 'pointer' }}>
                             <LuLogOut size={17} strokeWidth={1.8} />
                         </button>
@@ -425,7 +462,21 @@ export default function Navbar() {
                         </NavLink>
                     ))}
 
-                    {user && isAdmin() && (
+                    {student && (
+                        <>
+                            <div className="sidebar-divider" />
+                            <div className="sidebar-section-title">Student Portal</div>
+                            {studentPortalLinks.map(l => (
+                                <NavLink key={l.to} to={l.to} onClick={closeSidebar}
+                                    className={({ isActive }) => `sidebar-link ${isActive ? 'active' : ''}`}>
+                                    {l.icon}
+                                    <span>{l.label}</span>
+                                </NavLink>
+                            ))}
+                        </>
+                    )}
+
+                    {showAdminNav && (
                         <>
                             <div className="sidebar-divider" />
                             <div className="sidebar-section-title">Admin Panel</div>
@@ -451,7 +502,7 @@ export default function Navbar() {
                         <LuCodeXml size={17} strokeWidth={1.8} />
                         <span>About Developer</span>
                     </NavLink>
-                    {user && (
+                    {(student || user) && (
                         <>
                             <div className="sidebar-divider" />
                             <button onClick={handleLogout} className="sidebar-link" style={{ border: 'none', background: 'none', width: '100%', cursor: 'pointer', color: 'var(--accent-danger)' }}>
