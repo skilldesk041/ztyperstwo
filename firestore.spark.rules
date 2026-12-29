@@ -195,5 +195,55 @@ service cloud.firestore {
       allow read: if staff() || request.auth != null;
       allow write: if staff();
     }
+
+    // Advanced Tournament, Team Battle & Championship Engine (Spark plan rules)
+    match /tournaments/{tournamentId} {
+      allow read: if true;
+      allow write: if staff();
+    }
+    match /tournamentTeams/{teamId} {
+      allow read: if true;
+      allow write: if staff();
+    }
+    match /tournamentRounds/{roundId} {
+      allow read: if true;
+      allow write: if staff();
+    }
+    match /tournamentMatches/{matchId} {
+      allow read: if true;
+      allow write: if staff();
+    }
+    match /tournamentRosters/{rosterId} {
+      allow read: if staff() || request.auth != null;
+      allow write: if staff();
+    }
+    match /paragraphPools/{poolId} {
+      allow read, write: if staff();
+    }
+    match /paragraphAssignments/{assignmentId} {
+      allow read: if staff() || (request.auth != null && ownsSession(resource.data.studentId));
+      allow write: if staff();
+    }
+    match /matchAttempts/{attemptId} {
+      allow read: if true;
+      allow create, update: if staff() || (request.auth != null && ownsSession(request.resource.data.studentId));
+      allow delete: if staff();
+    }
+    match /teamResults/{resultId} {
+      allow read: if true;
+      allow write: if staff();
+    }
+    match /tournamentStandings/{standingId} {
+      allow read: if true;
+      allow write: if staff();
+    }
+    match /tournamentAwards/{awardId} {
+      allow read: if true;
+      allow write: if staff();
+    }
+    match /tournamentAuditLogs/{logId} {
+      allow read, create: if staff();
+      allow update, delete: if false;
+    }
   }
 }

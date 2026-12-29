@@ -80,6 +80,12 @@ const NAV_GROUPS = [
     to: '/admin/smart-groups',
   },
   {
+    id: 'tournaments',
+    label: 'Tournaments',
+    icon: FiAward,
+    to: '/admin/tournaments',
+  },
+  {
     id: 'live',
     label: 'Live Matches',
     icon: FiRadio,

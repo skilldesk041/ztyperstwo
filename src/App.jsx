@@ -55,6 +55,9 @@ const FinanceManager = lazy(() => import('./pages/admin/FinanceManager'));
 const WinnerManager = lazy(() => import('./pages/admin/WinnerManager'));
 const SmartGroups = lazy(() => import('./pages/admin/SmartGroups'));
 const SmartGroupDetail = lazy(() => import('./pages/admin/SmartGroupDetail'));
+const Tournaments = lazy(() => import('./pages/admin/Tournaments'));
+const StudentTournaments = lazy(() => import('./pages/student/StudentTournaments'));
+const TournamentDisplay = lazy(() => import('./pages/TournamentDisplay'));
 const CompetitionDetail = lazy(() => import('./pages/admin/CompetitionDetail'));
 const PublicCertificateVerification = lazy(() => import('./pages/PublicCertificateVerification'));
 const DownloadApp = lazy(() => import('./pages/DownloadApp'));
@@ -140,6 +143,7 @@ export default function App() {
         <Route path="/about" element={<AboutDeveloper />} />
         <Route path="/enroll" element={<Enroll />} />
         <Route path="/events" element={<UpcomingEvents />} />
+        <Route path="/tournaments/:tournamentId/display" element={<TournamentDisplay />} />
         <Route path="/payment/:eventId" element={<PaymentPage />} />
 
         {/* Student Portal Routes */}
@@ -148,6 +152,7 @@ export default function App() {
         <Route path="/student/competition-history" element={<CompetitionHistory />} />
         <Route path="/student/analytics" element={<StudentAnalytics />} />
         <Route path="/student/achievements" element={<StudentAchievements />} />
+        <Route path="/student/tournaments" element={<StudentTournaments />} />
         <Route path="/student/profile" element={<StudentProfile />} />
 
         {/* Admin auth */}
@@ -182,6 +187,7 @@ export default function App() {
         <Route path="/admin/winners" element={<AdminRoute><WinnerManager /></AdminRoute>} />
         <Route path="/admin/smart-groups" element={<AdminRoute><SmartGroups /></AdminRoute>} />
         <Route path="/admin/smart-groups/:groupId" element={<AdminRoute><SmartGroupDetail /></AdminRoute>} />
+        <Route path="/admin/tournaments" element={<AdminRoute><Tournaments /></AdminRoute>} />
         <Route path="/admin/audit-logs" element={<AdminRoute><AuditLogs /></AdminRoute>} />
         <Route path="/admin/competition-reports" element={<AdminRoute><CompetitionReports /></AdminRoute>} />
         <Route path="/admin/finance" element={<AdminRoute><FinanceManager /></AdminRoute>} />

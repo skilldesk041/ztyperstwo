@@ -11,6 +11,7 @@ export default function StudentPortalLayout({ children }) {
         { path: '/student/dashboard', label: 'Dashboard', icon: <FiHome /> },
         { path: '/student/practice-history', label: 'Practice History', icon: <FiClock /> },
         { path: '/student/competition-history', label: 'Competitions', icon: <FiAward /> },
+        { path: '/student/tournaments', label: 'Tournaments', icon: <FiAward /> },
         { path: '/student/analytics', label: 'Analytics', icon: <FiTrendingUp /> },
         { path: '/student/achievements', label: 'Badges', icon: <FiAward /> },
         { path: '/student/profile', label: 'Profile', icon: <FiUser /> },

@@ -2304,3 +2304,9 @@ exports.finalizeExpiredEvents = onSchedule({ schedule: "every 1 minutes", retryC
 // ═══════════════════════════════════════════════════════════
 const { registerSmartGroupFunctions } = require("./smartGroupsFunctions");
 Object.assign(exports, registerSmartGroupFunctions({ db, ALLOWED_CORS_ORIGINS }));
+
+// ═══════════════════════════════════════════════════════════
+// Advanced Tournament, Team Battle & Championship Functions
+// ═══════════════════════════════════════════════════════════
+const { registerTournamentFunctions } = require("./tournamentFunctions");
+Object.assign(exports, registerTournamentFunctions({ db, ALLOWED_CORS_ORIGINS }));

@@ -271,5 +271,57 @@ service cloud.firestore {
       allow read: if isSuperAdmin() || (isAdmin() && request.auth.uid == instituteId) || isAuthenticated();
       allow write: if isSuperAdmin() || (isAdmin() && request.auth.uid == instituteId);
     }
+
+    // Advanced Tournament, Team Battle & Championship Engine
+    match /tournaments/{tournamentId} {
+      allow read: if resource.data.visibility == 'public' || isAdmin() || isAuthenticated();
+      allow write: if isSuperAdmin() || (isAdmin() && request.resource.data.instituteId == request.auth.uid);
+    }
+    match /tournamentTeams/{teamId} {
+      allow read: if true;
+      allow write: if isSuperAdmin() || (isAdmin() && request.resource.data.instituteId == request.auth.uid);
+    }
+    match /tournamentRounds/{roundId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+    match /tournamentMatches/{matchId} {
+      allow read: if true;
+      allow write: if isSuperAdmin() || (isAdmin() && request.resource.data.instituteId == request.auth.uid);
+    }
+    match /tournamentRosters/{rosterId} {
+      allow read: if isAdmin() || isAuthenticated();
+      allow write: if isAdmin();
+    }
+    match /paragraphPools/{poolId} {
+      allow read: if isAdmin();
+      allow write: if isAdmin();
+    }
+    match /paragraphAssignments/{assignmentId} {
+      allow read: if isAdmin() || (isAuthenticated() && request.auth.uid == 'student_' + resource.data.studentId);
+      allow write: if isAdmin();
+    }
+    match /matchAttempts/{attemptId} {
+      allow read: if isAdmin() || isAuthenticated();
+      allow create, update: if isAdmin() || (isAuthenticated() && request.auth.uid == 'student_' + request.resource.data.studentId);
+      allow delete: if isAdmin();
+    }
+    match /teamResults/{resultId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+    match /tournamentStandings/{standingId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+    match /tournamentAwards/{awardId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+    match /tournamentAuditLogs/{logId} {
+      allow read: if isAdmin();
+      allow create: if isAdmin();
+      allow update, delete: if false;
+    }
   }
 }

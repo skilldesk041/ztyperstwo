@@ -331,6 +331,7 @@ export default function Navbar() {
         { to: '/admin/events', icon: <LuCalendar size={17} strokeWidth={1.8} />, label: 'Event Manager' },
         { to: '/admin/winners', icon: <LuTrophy size={17} strokeWidth={1.8} />, label: 'Winner Manager' },
         { to: '/admin/smart-groups', icon: <LuUsers size={17} strokeWidth={1.8} />, label: 'Smart Groups' },
+        { to: '/admin/tournaments', icon: <LuTrophy size={17} strokeWidth={1.8} />, label: 'Tournaments' },
         { to: '/admin/enrollments', icon: <LuClipboardList size={17} strokeWidth={1.8} />, label: 'Enrollments' },
         { to: '/admin/analytics', icon: <LuChartColumn size={17} strokeWidth={1.8} />, label: 'Analytics' },
         { to: '/admin/competition-reports', icon: <LuFileText size={17} strokeWidth={1.8} />, label: 'Reports' },
