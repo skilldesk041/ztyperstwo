@@ -1,13 +1,13 @@
-import { useState, useEffect, useMemo } from 'react';
+import { useState, useEffect } from 'react';
 import { confirmDialog } from '../../components/ConfirmDialog';
 import { useNavigate } from 'react-router-dom';
-import { collection, query, where, onSnapshot, doc, getDoc, setDoc, addDoc, getDocs, updateDoc, runTransaction } from 'firebase/firestore';
+import { collection, query, where, onSnapshot, doc, addDoc, getDocs, updateDoc, runTransaction } from 'firebase/firestore';
 import { db } from '../../lib/firebase';
 import { useAuth } from '../../context/AuthContext';
-import { allocatePrizesFromSnapshot, formatINR, paiseToRupees } from '../../lib/prizeEngine';
+import { allocatePrizesFromSnapshot } from '../../lib/prizeEngine';
 import { compareParticipantsOverall } from '../../lib/ranking';
 import { createAuditRecord, AUDIT_CATEGORIES, AUDIT_ACTIONS, AUDIT_SEVERITY } from '../../lib/auditLogger';
-import { generateCertificateId, createWinnerRecord } from '../../lib/certificateEngine';
+import { generateCertificateId } from '../../lib/certificateEngine';
 import {
     FiAward, FiCheck, FiX, FiShield, FiAlertTriangle, FiDollarSign,
     FiEye, FiEyeOff, FiPrinter, FiArrowLeft, FiFilter, FiSearch, FiLock
@@ -23,7 +23,7 @@ export default function WinnerManager() {
     const [selectedComp, setSelectedComp] = useState(null);
     const [participants, setParticipants] = useState([]);
     const [winners, setWinners] = useState([]);
-    const [loading, setLoading] = useState(true);
+    const [, setLoading] = useState(true);
     const [processing, setProcessing] = useState(false);
     const [payoutDate, setPayoutDate] = useState('');
     const [msg, setMsg] = useState({ type: '', text: '' });
@@ -39,8 +39,8 @@ export default function WinnerManager() {
                 .filter(competition => ["ended", "completed"].includes(competition.status))
                 .sort((a, b) => (b.date || b.createdAt || '').localeCompare(a.date || a.createdAt || ''));
             setCompetitions(list);
-            if (list.length > 0 && !selectedCompId) {
-                setSelectedCompId(list[0].id);
+            if (list.length > 0) {
+                setSelectedCompId(prev => prev || list[0].id);
             }
             setLoading(false);
         });
@@ -52,13 +52,14 @@ export default function WinnerManager() {
         if (!selectedCompId) return;
         const comp = competitions.find(c => c.id === selectedCompId);
         if (!comp) return;
-        setSelectedComp(comp);
-        setPayoutDate(comp.payoutDate || new Date(Date.now() + 3 * 86400000).toISOString().slice(0, 10));
-
+        let cancelled = false;
         const loadCompData = async () => {
             try {
                 // Fetch participants
                 const partSnap = await getDocs(collection(db, 'competitions', selectedCompId, 'participants'));
+                if (cancelled) return;
+                setSelectedComp(comp);
+                setPayoutDate(comp.payoutDate || new Date(Date.now() + 3 * 86400000).toISOString().slice(0, 10));
                 const rawParts = partSnap.docs.map(d => ({ id: d.id, ...d.data() }))
                     .filter(participant => participant.serverVerified === true || (!comp.eventId && participant.finished === true))
                     .sort(compareParticipantsOverall)
@@ -73,13 +74,16 @@ export default function WinnerManager() {
                 // Fetch existing winner records for this competition
                 const winQ = query(collection(db, 'winners'), where('competitionId', '==', selectedCompId));
                 const winSnap = await getDocs(winQ);
-                setWinners(winSnap.docs.map(d => ({ id: d.id, ...d.data() })));
+                if (!cancelled) {
+                    setWinners(winSnap.docs.map(d => ({ id: d.id, ...d.data() })));
+                }
             } catch (err) {
                 console.error('Error loading comp data:', err);
             }
         };
 
         loadCompData();
+        return () => { cancelled = true; };
     }, [selectedCompId, competitions]);
 
     // Check if winners are published for this competition

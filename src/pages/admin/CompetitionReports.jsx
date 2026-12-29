@@ -1,12 +1,12 @@
 import { useState, useEffect, useMemo } from 'react';
-import { useNavigate } from 'react-router-dom';
+
 import { collection, getDocs } from 'firebase/firestore';
 import { db } from '../../lib/firebase';
 import { useAuth } from '../../context/AuthContext';
 import { FiArrowLeft, FiPrinter, FiDownload, FiAward, FiUsers, FiZap, FiTarget, FiSearch, FiCheckCircle } from 'react-icons/fi';
 
 export default function CompetitionReports() {
-    const navigate = useNavigate();
+
     const { userData, institute } = useAuth();
     const [sources, setSources] = useState([]); // [{ id, title, type, status, date, participants? }]
     const [selectedSourceId, setSelectedSourceId] = useState('');

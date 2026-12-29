@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Navigate, useNavigate } from 'react-router-dom';
 import { httpsCallable } from 'firebase/functions';
-import { functions } from '../../lib/firebase';
+import { studentFunctions as functions } from '../../lib/firebase';
 import { useStudentAuth } from '../../context/StudentAuthContext';
 import StudentPortalLayout from '../../components/StudentPortalLayout';
 import { FiUser, FiLock, FiShield, FiLogOut, FiCheck, FiAlertCircle } from 'react-icons/fi';

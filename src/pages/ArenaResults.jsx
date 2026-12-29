@@ -1,7 +1,7 @@
 import { onIdTokenChanged } from "firebase/auth";
 import { doc, getDoc } from "firebase/firestore";
 import { auth, db } from "../lib/firebase";
-import { useMemo, useState, useRef, useEffect } from "react";
+import { createElement, useMemo, useState, useRef, useEffect } from "react";
 import Chart from "chart.js/auto";
 import Avatar from "../components/Avatar";
 import { selectRows } from "../lib/arena";
@@ -302,7 +302,7 @@ export function Rankings({
   const [search, find] = useState("");
   const [filter, limit] = useState("");
   const [batch, choose] = useState("");
-  const [columns, show] = useState([]);
+  const [columns] = useState([]);
   const [id, open] = useState(null);
   const dialog = useRef();
   const list = useRef();
@@ -331,7 +331,7 @@ export function Rankings({
             <FiBarChart2 size={18} /> Live Rankings
           </h3>
           <div className="mode-tabs" role="tablist">
-            {modeMeta.map(({ key, label, Icon }) => (
+            {modeMeta.map(({ key, label, Icon: icon }) => (
               <button
                 key={key}
                 role="tab"
@@ -339,7 +339,7 @@ export function Rankings({
                 aria-pressed={mode === key}
                 onClick={() => sort(key)}
               >
-                <Icon size={14} /> {label}
+                {createElement(icon, { size: 14 })} {label}
               </button>
             ))}
           </div>

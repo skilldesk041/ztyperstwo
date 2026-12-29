@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import { Navigate } from 'react-router-dom';
-import { collection, query, where, getDocs, orderBy } from 'firebase/firestore';
-import { db } from '../../lib/firebase';
+import { collection, query, where, getDocs } from 'firebase/firestore';
+import { studentDb as db } from '../../lib/firebase';
 import { useStudentAuth } from '../../context/StudentAuthContext';
 import StudentPortalLayout from '../../components/StudentPortalLayout';
 import { FiAward, FiDollarSign, FiClock, FiCheckCircle } from 'react-icons/fi';

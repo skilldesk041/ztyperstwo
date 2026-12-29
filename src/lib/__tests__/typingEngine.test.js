@@ -2,7 +2,7 @@
  * Comprehensive automated test suite for Z Typers Unified Typing & Scoring Engine
  */
 
-import { createTypingState, processKeystroke, updateTimerState, computeTypingMetrics, calculateWPM, calculateAccuracy, calculateFinalScore } from '../typingEngine.js';
+import { createTypingState, processKeystroke, updateTimerState, calculateWPM, calculateAccuracy, calculateFinalScore } from '../typingEngine.js';
 
 let passedTests = 0;
 let totalTests = 0;

@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import { Navigate } from 'react-router-dom';
-import { collection, query, where, getDocs, orderBy, limit } from 'firebase/firestore';
-import { db } from '../../lib/firebase';
+import { collection, query, where, getDocs, limit } from 'firebase/firestore';
+import { studentDb as db } from '../../lib/firebase';
 import { useStudentAuth } from '../../context/StudentAuthContext';
 import StudentPortalLayout from '../../components/StudentPortalLayout';
 import { Line, Bar } from 'react-chartjs-2';
@@ -34,7 +34,7 @@ ChartJS.register(
 export default function StudentAnalytics() {
     const { student, isStudentAuthenticated, loading } = useStudentAuth();
     const [sessions, setSessions] = useState([]);
-    const [dataLoading, setDataLoading] = useState(true);
+    const [, setDataLoading] = useState(true);
 
     useEffect(() => {
         if (!student?.id) return;

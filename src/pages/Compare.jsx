@@ -1,5 +1,5 @@
 import { useCompetitionClock } from '../hooks/useCompetitionClock';
-import React, { useState, useEffect, useMemo, useRef, useCallback } from 'react';
+import React, { useState, useEffect, useMemo, useCallback } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { collection, onSnapshot, doc, getDocs } from 'firebase/firestore';
 import { db } from '../lib/firebase';
@@ -52,7 +52,7 @@ const COMPARE_PALETTE = [
 ];
 
 export default function Compare() {
-  const [searchParams, setSearchParams] = useSearchParams();
+  const [searchParams] = useSearchParams();
 
   // Mode: 'live' or 'history'
   const [compareMode, setCompareMode] = useState('live');
@@ -61,7 +61,6 @@ export default function Compare() {
   const [liveParticipants, setLiveParticipants] = useState([]);
   const [historyCompetitions, setHistoryCompetitions] = useState([]);
   const [selectedHistoryCompId, setSelectedHistoryCompId] = useState('');
-  const [historyParticipants, setHistoryParticipants] = useState([]);
 
   // Local selection of IDs (Independent across devices)
   const [selectedParticipantIds, setSelectedParticipantIds] = useState(() => {
@@ -77,7 +76,7 @@ export default function Compare() {
           return parsed.slice(0, 10);
         }
       }
-    } catch (_) {}
+    } catch { /* Optional operation failed. */ }
     return [];
   });
 
@@ -138,26 +137,38 @@ export default function Compare() {
       }
     };
     fetchHistory();
-  }, []);
+  }, [selectedHistoryCompId]);
 
-  // 4. Load participants for the selected historical competition
+  const [fetchedHistory, setFetchedHistory] = useState({ compId: null, participants: [] });
+
+  const historyParticipants = useMemo(() => {
+    if (compareMode !== 'history' || !selectedHistoryCompId) return [];
+    const comp = historyCompetitions.find(c => c.id === selectedHistoryCompId);
+    if (!comp) return [];
+    if (comp.participants && Array.isArray(comp.participants)) return comp.participants;
+    if (comp.allContendersSnapshot && Array.isArray(comp.allContendersSnapshot)) return comp.allContendersSnapshot;
+    return fetchedHistory.compId === comp.id ? fetchedHistory.participants : [];
+  }, [compareMode, selectedHistoryCompId, historyCompetitions, fetchedHistory]);
+
+  // 4. Load participants for the selected historical competition (fallback subcollection)
   useEffect(() => {
     if (compareMode !== 'history' || !selectedHistoryCompId) return;
 
     const comp = historyCompetitions.find(c => c.id === selectedHistoryCompId);
     if (!comp) return;
+    if (Array.isArray(comp.participants) || Array.isArray(comp.allContendersSnapshot)) return;
 
-    if (comp.participants && Array.isArray(comp.participants)) {
-      setHistoryParticipants(comp.participants);
-    } else if (comp.allContendersSnapshot && Array.isArray(comp.allContendersSnapshot)) {
-      setHistoryParticipants(comp.allContendersSnapshot);
-    } else {
-      getDocs(collection(db, 'competitions', comp.id, 'participants')).then(snap => {
-        setHistoryParticipants(snap.docs.map(d => ({ id: d.id, ...d.data() })));
-      }).catch(() => {
-        setHistoryParticipants([]);
-      });
-    }
+    let cancelled = false;
+    getDocs(collection(db, 'competitions', comp.id, 'participants')).then(snap => {
+      if (!cancelled) {
+        setFetchedHistory({ compId: comp.id, participants: snap.docs.map(d => ({ id: d.id, ...d.data() })) });
+      }
+    }).catch(() => {
+      if (!cancelled) {
+        setFetchedHistory({ compId: comp.id, participants: [] });
+      }
+    });
+    return () => { cancelled = true; };
   }, [compareMode, selectedHistoryCompId, historyCompetitions]);
 
   // 5. Authoritative Match Countdown Ticker
@@ -180,7 +191,7 @@ export default function Compare() {
     setSelectedParticipantIds(newIds);
     try {
       localStorage.setItem('ztypers_compare_selected', JSON.stringify(newIds));
-    } catch (_) {}
+    } catch { /* Optional operation failed. */ }
     const params = new URLSearchParams(window.location.search);
     if (newIds.length > 0) {
       params.set('p', newIds.join(','));
@@ -195,10 +206,11 @@ export default function Compare() {
     if (compareMode === 'history') {
       return historyParticipants;
     }
+    const roundStartedAt = settings?.roundStartedAt;
     return liveParticipants.filter(participant =>
-      !settings?.roundStartedAt || participant.roundStartedAt === settings.roundStartedAt
+      !roundStartedAt || participant.roundStartedAt === roundStartedAt
     );
-  }, [compareMode, liveParticipants, historyParticipants, settings?.roundStartedAt]);
+  }, [compareMode, liveParticipants, historyParticipants, settings]);
 
   // Deterministic Unified Ranking Engine (Consistent with LiveViewer, WinnerManager, and Cloud Functions)
   const rankedContenders = useMemo(() => {
@@ -282,7 +294,7 @@ export default function Compare() {
       }
 
       if (modalFilter !== 'all') {
-        const isStale = isParticipantStale(p.updatedAt || p.lastUpdate, CONNECTION_STALE_MS, clockReady ? serverNow() : Date.now());
+        const isStale = isParticipantStale(p.updatedAt || p.lastUpdate, CONNECTION_STALE_MS, clockReady ? serverNow() : NaN);
         if (modalFilter === 'active' && (p.finished || isStale)) return false;
         if (modalFilter === 'completed' && !p.finished) return false;
         if (modalFilter === 'offline' && !isStale) return false;
@@ -290,7 +302,7 @@ export default function Compare() {
 
       return true;
     });
-  }, [rankedContenders, modalSearch, modalFilter]);
+  }, [rankedContenders, modalSearch, modalFilter, clockReady, serverNow]);
 
   // Chart Data Construction
   const chartData = useMemo(() => {

@@ -12,25 +12,24 @@ export default function Disputes() {
     const [participants, setParticipants] = useState([]);
     const [compareA, setCompareA] = useState(null);
     const [compareB, setCompareB] = useState(null);
-    const [loading, setLoading] = useState(true);
+    const [, setLoading] = useState(true);
 
     useEffect(() => {
-        loadData();
-    }, [compId]);
+        async function loadData() {
+            try {
+                const compDoc = await getDoc(doc(db, 'competitions', compId));
+                if (compDoc.exists()) setCompetition(compDoc.data());
 
-    const loadData = async () => {
-        try {
-            const compDoc = await getDoc(doc(db, 'competitions', compId));
-            if (compDoc.exists()) setCompetition(compDoc.data());
-
-            const partSnap = await getDocs(collection(db, 'competitions', compId, 'participants'));
-            const parts = partSnap.docs.map(d => ({ id: d.id, ...d.data() }));
-            setParticipants(rankParticipants(parts));
-        } catch (err) {
-            console.error('Error:', err);
+                const partSnap = await getDocs(collection(db, 'competitions', compId, 'participants'));
+                const parts = partSnap.docs.map(d => ({ id: d.id, ...d.data() }));
+                setParticipants(rankParticipants(parts));
+            } catch (err) {
+                console.error('Error:', err);
+            }
+            setLoading(false);
         }
-        setLoading(false);
-    };
+        void loadData();
+    }, [compId]);
 
     const getSuspicion = (p) => {
         const flags = [];

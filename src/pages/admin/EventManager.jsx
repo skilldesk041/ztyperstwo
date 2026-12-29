@@ -579,7 +579,7 @@ export default function EventManager() {
   // Duplicate Event as Draft
   const handleDuplicate = async (ev) => {
     try {
-      const { id, competitionId, endedAt, finalizedAt, createdAt, updatedAt, currentParticipants, ...rest } = ev;
+      const { id, competitionId: _competitionId, endedAt: _endedAt, finalizedAt: _finalizedAt, createdAt: _createdAt, updatedAt: _updatedAt, currentParticipants: _currentParticipants, ...rest } = ev;
       const copyPayload = {
         ...rest,
         title: `${ev.title} (Copy)`,

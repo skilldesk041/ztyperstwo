@@ -8,7 +8,7 @@ import { FiZap, FiClock, FiAward, FiTrendingUp, FiDollarSign, FiUsers } from 're
 export default function Home() {
     const { user, userData } = useAuth();
     const [competitions, setCompetitions] = useState([]);
-    const [loading, setLoading] = useState(true);
+    const [, setLoading] = useState(true);
 
     useEffect(() => {
         const q = query(collection(db, 'competitions'), orderBy('createdAt', 'desc'));
@@ -109,12 +109,8 @@ export default function Home() {
 }
 
 function CompetitionCard({ comp }) {
-    const statusColors = {
-        active: { bg: 'rgba(16,185,129,0.1)', border: 'rgba(16,185,129,0.3)', text: '#10b981' },
-        upcoming: { bg: 'rgba(0,212,255,0.1)', border: 'rgba(0,212,255,0.3)', text: '#00d4ff' },
-        ended: { bg: 'rgba(107,114,128,0.1)', border: 'rgba(107,114,128,0.3)', text: '#6b7280' },
-    };
-    const sc = statusColors[comp.status] || statusColors.upcoming;
+
+    
 
     return (
         <div className="glass-card comp-card">

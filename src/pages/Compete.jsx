@@ -1,3 +1,4 @@
+import { useArenaCheckpoint } from '../hooks/useArenaCheckpoint';
 import { useState, useEffect, useRef, useCallback, useEffectEvent } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { doc, setDoc, onSnapshot, serverTimestamp } from 'firebase/firestore';
@@ -39,6 +40,11 @@ export default function Compete() {
 
     // Logging
     const [keystrokeLog, setKeystrokeLog] = useState([]);
+    const checkpointError = useArenaCheckpoint(functions, Boolean(status === 'active' && ready && user && competition?.eventId),
+        { competitionId: compId }, keystrokeLog);
+    useEffect(() => {
+        if (checkpointError) console.error("Checkpoint rejected:", checkpointError);
+    }, [checkpointError]);
     const [tabSwitches, setTabSwitches] = useState(0);
     const [countdown, setCountdown] = useState(3);
     const submittedRef = useRef(false);
@@ -141,7 +147,7 @@ export default function Compete() {
         try {
             const submitCompetitionResult = httpsCallable(functions, 'submitCompetitionResult');
             setSubmission('pending');
-            await submitCompetitionResult({ competitionId: compId, keystrokes: keystrokeLog });
+            await submitCompetitionResult({ competitionId: compId, sessionId: sessionStorage.getItem("arena-session:" + compId), keystrokes: keystrokeLog });
             setSubmission('saved');
         } catch (err) {
             setSubmission('failed');
@@ -159,7 +165,7 @@ export default function Compete() {
         if (status !== 'active') return;
         const key = e.key;
         const timestamp = now();
-        if (deadline === null || timestamp >= deadline) return;
+        if (!ready || deadline === null || timestamp < startTime || timestamp >= deadline) return;
 
         if (key === 'Tab') {
             e.preventDefault();
@@ -217,7 +223,7 @@ export default function Compete() {
         if (charIndex + 1 >= paragraph.length) {
             setStatus('finished');
         }
-    }, [status, charIndex, paragraph, charStates, competition, deadline, now]);
+    }, [status, charIndex, paragraph, charStates, competition, deadline, now, ready, startTime]);
 
     const timerClass = timeLeft <= 10 ? 'danger' : timeLeft <= 30 ? 'warning' : '';
 

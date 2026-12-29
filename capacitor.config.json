@@ -7,8 +7,8 @@
     },
     "plugins": {
         "StatusBar": {
-            "style": "DARK",
-            "backgroundColor": "#0a0e1a"
+            "style": "LIGHT",
+            "backgroundColor": "#ffffff"
         },
         "Keyboard": {
             "resize": "body",

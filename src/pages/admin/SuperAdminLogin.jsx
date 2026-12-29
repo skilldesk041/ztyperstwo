@@ -63,7 +63,7 @@ export default function SuperAdminLogin() {
         setSuccess('');
 
         if (!isSignupMode) {
-            const { attempts, lockedUntil } = getLockout();
+            const { lockedUntil } = getLockout();
             if (lockedUntil > Date.now()) {
                 setError('Account locked. Please wait.');
                 return;

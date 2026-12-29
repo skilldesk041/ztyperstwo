@@ -8,7 +8,7 @@
  * 5. Telemetry data aggregation and time-series normalization for Chart.js
  */
 
-import { calculateWPM, calculateAccuracy, calculateFinalScore, rankParticipants } from '../ranking.js';
+import { rankParticipants } from '../ranking.js';
 import { calculateAuthoritativeTimer, isParticipantStale } from '../serverTimer.js';
 
 let passed = 0;

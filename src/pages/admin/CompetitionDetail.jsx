@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { useParams, useNavigate, Link } from 'react-router-dom';
-import { doc, getDoc, collection, getDocs, onSnapshot } from 'firebase/firestore';
+import { doc, collection, getDocs, onSnapshot } from 'firebase/firestore';
 import { db } from '../../lib/firebase';
 import { useAuth } from '../../context/AuthContext';
 import { formatINR, paiseToRupees, allocatePrizesFromSnapshot } from '../../lib/prizeEngine';
@@ -12,7 +12,7 @@ import {
 export default function CompetitionDetail() {
     const { compId } = useParams();
     const navigate = useNavigate();
-    const { userData } = useAuth();
+    useAuth();
 
     const [competition, setCompetition] = useState(null);
     const [participants, setParticipants] = useState([]);
@@ -61,7 +61,7 @@ export default function CompetitionDetail() {
     const prizePool = competition.prize || (snap ? paiseToRupees(snap.prizePoolPaise) : 0);
     const entryFee = snap ? paiseToRupees(snap.entryFeePaise) : (competition.entryFee || 0);
     const grossCollection = snap ? paiseToRupees(snap.grossCollectionPaise) : (participants.length * entryFee);
-    const firstPrize = snap?.distributionRules?.[0]?.amountRupees || Math.round(prizePool * 0.5);
+    
 
     return (
         <div className="page-container fade-in" style={{ maxWidth: '1200px' }}>

@@ -1,14 +1,10 @@
 import { useState, useEffect, useMemo } from 'react';
 import { confirmDialog } from '../../components/ConfirmDialog';
-import { useNavigate, useParams } from 'react-router-dom';
-import { doc, getDoc, setDoc, collection, onSnapshot, query, where, addDoc } from 'firebase/firestore';
+import { useParams } from 'react-router-dom';
+import { doc, setDoc, collection, onSnapshot, query, where, addDoc } from 'firebase/firestore';
 import { db } from '../../lib/firebase';
 import { useAuth } from '../../context/AuthContext';
-import {
-    PLATFORM_FEE_TYPES, DISTRIBUTION_MODES, REMAINDER_STRATEGIES, PRIZE_PRESETS,
-    calculateFinancialPool, calculatePrizeDistribution, validatePrizeConfiguration,
-    createFinancialSnapshot, formatINR, paiseToRupees, rupeesToPaise
-} from '../../lib/prizeEngine';
+import { PLATFORM_FEE_TYPES, DISTRIBUTION_MODES, REMAINDER_STRATEGIES, PRIZE_PRESETS, calculateFinancialPool, calculatePrizeDistribution, validatePrizeConfiguration, createFinancialSnapshot, formatINR, paiseToRupees } from '../../lib/prizeEngine';
 import { createAuditRecord, AUDIT_CATEGORIES, AUDIT_ACTIONS, AUDIT_SEVERITY } from '../../lib/auditLogger';
 import { paragraphs } from '../../constants/theme';
 import {
@@ -18,20 +14,20 @@ import {
 } from 'react-icons/fi';
 
 export default function PrizeCalculator() {
-    const navigate = useNavigate();
+
     const { compId } = useParams();
     const { userData } = useAuth();
 
     const [competitions, setCompetitions] = useState([]);
     const [selectedCompId, setSelectedCompId] = useState(compId || '');
-    const [selectedComp, setSelectedComp] = useState(null);
+    const [, setSelectedComp] = useState(null);
 
     // Student selection state
     const [allStudents, setAllStudents] = useState([]);
     const [allBatches, setAllBatches] = useState([]);
     const [studentSearch, setStudentSearch] = useState('');
     const [filterBatch, setFilterBatch] = useState('all');
-    const [filterStatus, setFilterStatus] = useState('all');
+    const [filterStatus] = useState('all');
     const [selectedStudentIds, setSelectedStudentIds] = useState([]);
 
     // Create Competition Modal state
@@ -57,7 +53,7 @@ export default function PrizeCalculator() {
     // Distribution inputs
     const [distributionMode, setDistributionMode] = useState(DISTRIBUTION_MODES.TOP_3);
     const [customRules, setCustomRules] = useState(PRIZE_PRESETS.TOP_3_STANDARD);
-    const [winnerCount, setWinnerCount] = useState(3);
+    const [winnerCount] = useState(3);
     const [remainderStrategy, setRemainderStrategy] = useState(REMAINDER_STRATEGIES.ADD_TO_FIRST);
 
     // State & Lock status
@@ -100,41 +96,44 @@ export default function PrizeCalculator() {
 
     // 3. Load Competition Data when selected
     useEffect(() => {
-        if (!selectedCompId) {
-            setSelectedComp(null);
-            setIsLocked(false);
-            setLockedSnapshot(null);
-            setSelectedStudentIds([]);
-            return;
-        }
-
-        const comp = competitions.find(c => c.id === selectedCompId);
-        if (comp) {
-            setSelectedComp(comp);
-            if (comp.selectedStudentIds && Array.isArray(comp.selectedStudentIds)) {
-                setSelectedStudentIds(comp.selectedStudentIds);
-            }
-            if (comp.entryFee !== undefined) {
-                setEntryFee(String(comp.entryFee));
-            }
-            if (comp.financialSnapshot) {
-                const s = comp.financialSnapshot;
-                setLockedSnapshot(s);
-                setIsLocked(s.status === 'locked');
-                setEntryFee(String(paiseToRupees(s.entryFeePaise) || comp.entryFee || '100'));
-                setPlatformFeeType(s.platformFeeType || PLATFORM_FEE_TYPES.PERCENTAGE);
-                setPlatformFeeValue(String(s.platformFeeValue || '20'));
-                setOtherDeductions(String(paiseToRupees(s.otherDeductionsPaise) || '0'));
-                setDistributionMode(s.distributionMode || DISTRIBUTION_MODES.TOP_3);
-                setRemainderStrategy(s.remainderStrategy || REMAINDER_STRATEGIES.ADD_TO_FIRST);
-                if (s.distributionRules) {
-                    setCustomRules(s.distributionRules);
-                }
-            } else {
+        const timer = setTimeout(() => {
+            if (!selectedCompId) {
+                setSelectedComp(null);
                 setIsLocked(false);
                 setLockedSnapshot(null);
+                setSelectedStudentIds([]);
+                return;
             }
-        }
+
+            const comp = competitions.find(c => c.id === selectedCompId);
+            if (comp) {
+                setSelectedComp(comp);
+                if (comp.selectedStudentIds && Array.isArray(comp.selectedStudentIds)) {
+                    setSelectedStudentIds(comp.selectedStudentIds);
+                }
+                if (comp.entryFee !== undefined) {
+                    setEntryFee(String(comp.entryFee));
+                }
+                if (comp.financialSnapshot) {
+                    const s = comp.financialSnapshot;
+                    setLockedSnapshot(s);
+                    setIsLocked(s.status === 'locked');
+                    setEntryFee(String(paiseToRupees(s.entryFeePaise) || comp.entryFee || '100'));
+                    setPlatformFeeType(s.platformFeeType || PLATFORM_FEE_TYPES.PERCENTAGE);
+                    setPlatformFeeValue(String(s.platformFeeValue || '20'));
+                    setOtherDeductions(String(paiseToRupees(s.otherDeductionsPaise) || '0'));
+                    setDistributionMode(s.distributionMode || DISTRIBUTION_MODES.TOP_3);
+                    setRemainderStrategy(s.remainderStrategy || REMAINDER_STRATEGIES.ADD_TO_FIRST);
+                    if (s.distributionRules) {
+                        setCustomRules(s.distributionRules);
+                    }
+                } else {
+                    setIsLocked(false);
+                    setLockedSnapshot(null);
+                }
+            }
+        }, 0);
+        return () => clearTimeout(timer);
     }, [selectedCompId, competitions]);
 
     // Filter students for custom selection
@@ -166,10 +165,7 @@ export default function PrizeCalculator() {
         setSelectedStudentIds([]);
     };
 
-    const handleRemoveSelectedStudent = (id) => {
-        if (isLocked) return;
-        setSelectedStudentIds(prev => prev.filter(x => x !== id));
-    };
+    
 
     // Confirmed participant count
     const participantCount = isLocked && lockedSnapshot ? lockedSnapshot.participantCount : selectedStudentIds.length;

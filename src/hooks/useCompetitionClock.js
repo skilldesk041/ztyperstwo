@@ -1,10 +1,16 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 
+/** @param {AbortSignal} signal
+ * @returns {Promise<{ data: {serverTimeMs: number} }>}
+ */
 async function readClock(signal) {
     if (import.meta.env.MODE === 'emulator' || (import.meta.env.DEV && import.meta.env.VITE_USE_FIREBASE_EMULATOR === 'true')) {
         const { httpsCallable } = await import('firebase/functions');
         const { functions } = await import('../lib/firebase');
-        return httpsCallable(functions, 'getCompetitionClock', { timeout: 8000 })();
+        const response = await httpsCallable(functions, 'getCompetitionClock', { timeout: 8000 })();
+        const serverTimeMs = Number(response.data && typeof response.data === 'object' && 'serverTimeMs' in response.data ? response.data.serverTimeMs : NaN);
+        if (!Number.isSafeInteger(serverTimeMs) || serverTimeMs <= 0) throw new Error('Invalid server time');
+        return { data: { serverTimeMs } };
     }
     const response = await fetch('/api/competition-clock', { cache: 'no-store', signal });
     if (!response.ok) throw new Error('Clock HTTP ' + response.status);
@@ -13,26 +19,24 @@ async function readClock(signal) {
     return { data };
 }
 
+/** @param {string|null|undefined} competitionId @param {string|undefined} status */
 export function useCompetitionClock(competitionId, status) {
+    /** @type {import('react').MutableRefObject<{ serverTimeMs:number,monotonicMs:number,wallMs:number,offsetMs:number }|null>} */
     const sample = useRef(null);
     const [ready, setReady] = useState(false);
-    const [diagnostics, setDiagnostics] = useState({
+    /** @typedef {{ offsetMs:number|null, latencyMs:number|null, lastSyncAt:string|null, driftMs:number|null, syncError:string|null }} Diagnostics */
+    const [diagnostics, setDiagnostics] = useState(/** @type {Diagnostics} */ ({
         offsetMs: null,
         latencyMs: null,
         lastSyncAt: null,
         driftMs: null,
         syncError: null,
-    });
+    }));
 
     const now = useCallback(() => {
         const anchor = sample.current;
         if (!anchor) return Date.now();
         const monotonicElapsed = performance.now() - anchor.monotonicMs;
-        const wallElapsed = Date.now() - anchor.wallMs;
-        // If monotonic clock froze (e.g. tab/device sleep), fall back to offset-corrected wall clock
-        if (Math.abs(wallElapsed - monotonicElapsed) > 1500) {
-            return Date.now() + anchor.offsetMs;
-        }
         return anchor.serverTimeMs + monotonicElapsed;
     }, []);
 
@@ -45,6 +49,7 @@ export function useCompetitionClock(competitionId, status) {
         let pending = false;
         const controller = new AbortController();
 
+        /** @type {{retryTimer: ReturnType<typeof setTimeout>|null, retryCount: number}} */
         const syncRefLocal = { retryTimer: null, retryCount: 0 };
 
         const sync = async () => {
@@ -88,7 +93,7 @@ export function useCompetitionClock(competitionId, status) {
                 });
             } catch (error) {
                 if (!disposed) {
-                    const message = error.code || error.message || 'sync_failed';
+                    const message = error instanceof Error ? error.message : String(error);
                     console.warn('Competition clock sync failed:', message);
                     setDiagnostics(prev => ({ ...prev, syncError: message }));
                     // Controlled retry with exponential backoff (2s, 4s, 8s, 16s, max 30s; cap at 5 retries)

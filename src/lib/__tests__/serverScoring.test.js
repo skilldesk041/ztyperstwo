@@ -2,7 +2,7 @@
  * Automated test suite for Server-Authoritative Competition Engine & Anti-Cheat Validation
  */
 
-import { calculateWPM, calculateAccuracy, calculateFinalScore } from '../ranking.js';
+
 
 let totalTests = 0;
 let passedTests = 0;
@@ -38,6 +38,7 @@ function replayKeystrokes(paragraph, keystrokes, startTimeMs, maxDurationSec) {
 
         const { key, timestamp } = event;
         const ts = Number(timestamp) || lastTimestamp;
+        if (ts >= startTimeMs + maxDurationSec * 1000) continue;
 
         // Anti-Cheat: Reject timestamps that go backwards or impossible time jumps
         if (ts < startTimeMs || ts < lastTimestamp - 100) {
@@ -132,8 +133,8 @@ function runServerTests() {
 
     // ── Test 2: Manipulated WPM Attack (Client sends WPM 999) ──
     {
-        const clientWpmClaim = 999;
-        const clientScoreClaim = 999999;
+
+
         const clientCorrectChars = 30; // in 60s -> should be 6 WPM
 
         // Server recalculates authoritatively

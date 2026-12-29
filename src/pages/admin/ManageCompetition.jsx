@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import { confirmDialog } from '../../components/ConfirmDialog';
 import { useParams, useNavigate, Link } from 'react-router-dom';
-import { doc, getDoc, updateDoc, collection, onSnapshot } from 'firebase/firestore';
+import { doc, updateDoc, collection, onSnapshot } from 'firebase/firestore';
 import { db } from '../../lib/firebase';
 import { rankParticipants } from '../../lib/ranking';
 import { FiPlay, FiSquare, FiAward, FiArrowLeft, FiUsers, FiBarChart2, FiAlertCircle } from 'react-icons/fi';

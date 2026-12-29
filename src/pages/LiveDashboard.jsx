@@ -87,10 +87,10 @@ export default function LiveDashboard() {
     };
   }, []);
 
-  const isEnded = settings?.status === 'ended';
+
   const participants = useMemo(() => liveParticipants.filter(participant =>
     !settings?.roundStartedAt || participant.roundStartedAt === settings.roundStartedAt
-  ), [liveParticipants, settings?.roundStartedAt]);
+  ), [liveParticipants, settings]);
 
   // Authoritative Timer Interval
   useEffect(() => {

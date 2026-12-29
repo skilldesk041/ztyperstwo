@@ -10,11 +10,11 @@ import {
     PRIZE_PRESETS,
     calculateFinancialPool,
     calculatePrizeDistribution,
-    validatePrizeConfiguration,
+
     createFinancialSnapshot,
-    allocatePrizesFromSnapshot,
+
     rupeesToPaise,
-    paiseToRupees,
+
 } from '../prizeEngine.js';
 
 let totalTests = 0;
@@ -167,7 +167,7 @@ function runPrizeEngineTests() {
         const lockedSnapshot = createFinancialSnapshot({ competitionId: 'comp_locked_9', financialPool: pool, distributionResult: dist });
 
         // Simulating 10 additional registrations attempt after lock
-        const laterParticipantCount = 50;
+
 
         assert(lockedSnapshot.participantCount === 40, 'Scenario 9a: Locked snapshot maintains 40 participant count');
         assert(lockedSnapshot.prizePoolPaise === pool.prizePoolPaise, 'Scenario 9b: Locked snapshot maintains ₹3,200 prize pool');

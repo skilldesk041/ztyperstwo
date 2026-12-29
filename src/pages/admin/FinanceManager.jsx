@@ -1,6 +1,6 @@
 import { useState, useEffect, useMemo } from 'react';
-import { useNavigate } from 'react-router-dom';
-import { collection, query, where, getDocs, limit, onSnapshot, doc, updateDoc, setDoc } from 'firebase/firestore';
+
+import { collection, query, where, limit, onSnapshot, doc, updateDoc } from 'firebase/firestore';
 import { db } from '../../lib/firebase';
 import { useAuth } from '../../context/AuthContext';
 import {
@@ -12,9 +12,9 @@ import {
 } from 'react-icons/fi';
 
 export default function FinanceManager() {
-    const navigate = useNavigate();
+
     const { userData, institute } = useAuth();
-    const [events, setEvents] = useState([]);
+    const [, setEvents] = useState([]);
     const [winners, setWinners] = useState([]);
     const [payments, setPayments] = useState([]);
     const [enrollments, setEnrollments] = useState([]);
@@ -27,7 +27,7 @@ export default function FinanceManager() {
     const instituteId = userData?.instituteId || '';
 
     useEffect(() => {
-        if (!instituteId) { setLoading(false); return; }
+        if (!instituteId) return;
 
         const qWinners = query(collection(db, 'winners'), where('instituteId', '==', instituteId), limit(100));
         const qEvents = query(collection(db, 'events'), where('instituteId', '==', instituteId), limit(50));
@@ -90,7 +90,7 @@ export default function FinanceManager() {
         return matchesSearch && matchesFilter;
     });
 
-    const printReceipt = (receipt) => {
+    const printReceipt = () => {
         window.print();
     };
 
@@ -221,7 +221,7 @@ export default function FinanceManager() {
                         </div>
                     </div>
 
-                    {loading ? (
+                    {instituteId && loading ? (
                         <div style={{ padding: '40px', textAlign: 'center', color: 'var(--text-muted)' }}>Loading payments...</div>
                     ) : filteredPayments.length === 0 ? (
                         <div style={{ padding: '40px', textAlign: 'center', color: 'var(--text-muted)', fontSize: '13px' }}> No payment records found.

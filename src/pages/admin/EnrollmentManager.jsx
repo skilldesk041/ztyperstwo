@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import { confirmDialog } from '../../components/ConfirmDialog';
-import { useNavigate } from 'react-router-dom';
-import { collection, onSnapshot, doc, setDoc, updateDoc, deleteDoc, addDoc, writeBatch } from 'firebase/firestore';
+
+import { collection, onSnapshot, doc, updateDoc, deleteDoc, addDoc, writeBatch } from 'firebase/firestore';
 import { db } from '../../lib/firebase';
 import { useAuth } from '../../context/AuthContext';
 import {
@@ -17,13 +17,13 @@ import Seo from '../../components/Seo';
 ChartJS.register(ArcElement, ChartTooltip, ChartLegend);
 
 export default function EnrollmentManager() {
-  const navigate = useNavigate();
+
   const { userData } = useAuth();
 
   const [enrollments, setEnrollments] = useState([]);
-  const [events, setEvents] = useState([]);
-  const [batches, setBatches] = useState([]);
-  const [loading, setLoading] = useState(true);
+  const [, setEvents] = useState([]);
+  const [, setBatches] = useState([]);
+  const [, setLoading] = useState(true);
   const [actionMsg, setActionMsg] = useState('');
   const [selectedIds, setSelectedIds] = useState([]);
   const [openMenuId, setOpenMenuId] = useState(null);
@@ -38,7 +38,7 @@ export default function EnrollmentManager() {
 
   // Modals & Drawers
   const [viewingEnrollment, setViewingEnrollment] = useState(null);
-  const [editingEnrollment, setEditingEnrollment] = useState(null);
+  const [, setEditingEnrollment] = useState(null);
   const [showImportModal, setShowImportModal] = useState(false);
   const [saving, setSaving] = useState(false);
 
@@ -218,7 +218,7 @@ export default function EnrollmentManager() {
   };
 
   // Filtered & Sorted Enrollments List
-  const filteredEnrollments = useMemo(() => {
+  const filteredEnrollments = (() => {
     return enrollments.filter(e => {
       // Tab filter
       if (activeTab === 'Pending' && e.status !== 'Pending') return false;
@@ -250,7 +250,7 @@ export default function EnrollmentManager() {
       if (sortOrder === 'amount') return (b.amount || 0) - (a.amount || 0);
       return 0;
     });
-  }, [enrollments, activeTab, searchQuery, selectedEventFilter, selectedBatchFilter, selectedStatusFilter, sortOrder]);
+  })();
 
   // Dynamic KPI Stats calculated from actual Firestore enrollments
   const kpiStats = useMemo(() => {

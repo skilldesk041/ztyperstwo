@@ -83,33 +83,38 @@ export default function usePayment(instituteId) {
             let amountInPaise = Math.round(Number(amount) * 100);
             let currency = 'INR';
 
-            try {
-                const createOrderFn = httpsCallable(functions, 'createRazorpayOrder');
-                const orderResult = await createOrderFn({
-                    instituteId: targetInstituteId,
-                    amount: Number(amount), // in Rupees
-                    currency: 'INR',
-                    notes: {
-                        description: description || '',
-                        prefillName: prefillName || '',
-                        prefillEmail: prefillEmail || '',
-                        prefillPhone: prefillPhone || '',
-                        ...metadata,
-                    },
-                    userId: auth.currentUser?.uid || null,
-                });
+            const useCloudFunctions = import.meta.env.VITE_ENABLE_CLOUD_FUNCTIONS === 'true';
+            if (useCloudFunctions) {
+                try {
+                    const createOrderFn = httpsCallable(functions, 'createRazorpayOrder');
+                    const orderResult = await createOrderFn({
+                        instituteId: targetInstituteId,
+                        amount: Number(amount), // in Rupees
+                        currency: 'INR',
+                        notes: {
+                            description: description || '',
+                            prefillName: prefillName || '',
+                            prefillEmail: prefillEmail || '',
+                            prefillPhone: prefillPhone || '',
+                            ...metadata,
+                        },
+                        userId: auth.currentUser?.uid || null,
+                    });
 
-                if (orderResult.data) {
-                    keyId = orderResult.data.keyId || keyId;
-                    orderId = orderResult.data.orderId || '';
-                    amountInPaise = orderResult.data.amount || amountInPaise;
-                    currency = orderResult.data.currency || currency;
+                    if (orderResult.data) {
+                        keyId = orderResult.data.keyId || keyId;
+                        orderId = orderResult.data.orderId || '';
+                        amountInPaise = orderResult.data.amount || amountInPaise;
+                        currency = orderResult.data.currency || currency;
+                    }
+                } catch (fnErr) {
+                    console.warn('Backend order creation unavailable, using admin public key:', fnErr.message);
+                    if (!keyId) {
+                        throw new Error('Razorpay Key ID is not configured by the admin. Please contact the administrator.');
+                    }
                 }
-            } catch (fnErr) {
-                console.warn('Backend order creation unavailable, using admin public key:', fnErr.message);
-                if (!keyId) {
-                    throw new Error('Razorpay Key ID is not configured by the admin. Please contact the administrator.');
-                }
+            } else if (!keyId) {
+                throw new Error('Razorpay Key ID is not configured by the admin. Please contact the administrator.');
             }
 
             if (!keyId) {
@@ -128,20 +133,24 @@ export default function usePayment(instituteId) {
                     handler: async (response) => {
                         setProcessing(true);
                         try {
-                            // 4. Verify payment signature on the backend securely
+                            // 4. Verify payment signature on the backend when Cloud Functions are enabled
                             let verified = false;
-                            try {
-                                const verifyFn = httpsCallable(functions, 'verifyRazorpayPayment');
-                                const verifyResult = await verifyFn({
-                                    instituteId: targetInstituteId,
-                                    razorpayOrderId: response.razorpay_order_id,
-                                    razorpayPaymentId: response.razorpay_payment_id,
-                                    razorpaySignature: response.razorpay_signature,
-                                });
-                                verified = verifyResult.data?.success;
-                            } catch (vErr) {
-                                console.warn('Verification function fallback:', vErr.message);
-                                verified = !!response.razorpay_payment_id;
+                            if (useCloudFunctions) {
+                                try {
+                                    const verifyFn = httpsCallable(functions, 'verifyRazorpayPayment');
+                                    const verifyResult = await verifyFn({
+                                        instituteId: targetInstituteId,
+                                        razorpayOrderId: response.razorpay_order_id,
+                                        razorpayPaymentId: response.razorpay_payment_id,
+                                        razorpaySignature: response.razorpay_signature,
+                                    });
+                                    verified = verifyResult.data?.success;
+                                } catch (vErr) {
+                                    console.warn('Verification function fallback:', vErr.message);
+                                    verified = !!response.razorpay_payment_id;
+                                }
+                            } else {
+                                verified = Boolean(response.razorpay_payment_id);
                             }
 
                             if (verified) {

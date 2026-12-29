@@ -43,6 +43,7 @@ if (emulatorMode) {
 }
 
 // Initialize Analytics only in browser (not SSR)
+/** @type {import('firebase/analytics').Analytics | null} */
 export let analytics = null;
 if (!emulatorMode) isSupported().then(supported => {
     if (supported) analytics = getAnalytics(app);

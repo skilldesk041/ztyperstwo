@@ -1,11 +1,11 @@
 import { useState, useEffect, useMemo } from 'react';
-import { confirmDialog } from '../../components/ConfirmDialog';
-import { useNavigate } from 'react-router-dom';
-import { collection, query, where, getDocs, limit, onSnapshot, doc, setDoc, addDoc } from 'firebase/firestore';
+
+
+import { collection, query, where, limit, onSnapshot } from 'firebase/firestore';
 import { db } from '../../lib/firebase';
 import { useAuth } from '../../context/AuthContext';
 import {
-    AUDIT_CATEGORIES, AUDIT_SEVERITY, AUDIT_ACTIONS, createAuditRecord
+    AUDIT_CATEGORIES, AUDIT_SEVERITY, AUDIT_ACTIONS
 } from '../../lib/auditLogger';
 import {
     FiArrowLeft, FiShield, FiFilter, FiSearch, FiCheckCircle, FiAlertTriangle,
@@ -13,7 +13,7 @@ import {
 } from 'react-icons/fi';
 
 export default function AuditLogs() {
-    const navigate = useNavigate();
+
     const { userData } = useAuth();
     const [logs, setLogs] = useState([]);
     const [loading, setLoading] = useState(true);
@@ -24,7 +24,7 @@ export default function AuditLogs() {
     const instituteId = userData?.instituteId || '';
 
     useEffect(() => {
-        if (!instituteId) { setLoading(false); return; }
+        if (!instituteId) return;
 
         const q = query(
             collection(db, 'adminLogs'),
@@ -87,29 +87,7 @@ export default function AuditLogs() {
     };
 
     // Quick Security Action: Adjudicate or Log
-    const handleQuickSecurityAction = async (targetStudentId, actionType, notes) => {
-        if (!await confirmDialog(`Perform ${actionType} on ${targetStudentId}?`)) return;
-
-        try {
-            const auditEntry = createAuditRecord({
-                actorId: userData?.uid || 'admin',
-                actorName: userData?.name || 'Administrator',
-                actorRole: 'admin',
-                instituteId,
-                action: actionType,
-                category: AUDIT_CATEGORIES.SECURITY,
-                targetType: 'student',
-                targetId: targetStudentId,
-                severity: actionType === AUDIT_ACTIONS.DISQUALIFICATION ? AUDIT_SEVERITY.HIGH : AUDIT_SEVERITY.MEDIUM,
-                metadata: { notes, timestamp: new Date().toISOString() },
-            });
-
-            await addDoc(collection(db, 'adminLogs'), auditEntry);
-            alert(`Security action ${actionType} recorded.`);
-        } catch (err) {
-            alert('Error recording action: ' + err.message);
-        }
-    };
+    
 
     return (
         <div className="page-container fade-in" style={{ maxWidth: '1200px' }}>
@@ -179,7 +157,7 @@ export default function AuditLogs() {
 
             {/* Logs Table (Append-Only) */}
             <div className="glass-card" style={{ padding: 0, overflow: 'hidden' }}>
-                {loading ? (
+                {instituteId && loading ? (
                     <div style={{ padding: '60px', textAlign: 'center', color: 'var(--text-muted)' }}>Loading security audit logs...</div>
                 ) : filtered.length === 0 ? (
                     <div style={{ padding: '60px', textAlign: 'center', color: 'var(--text-muted)', fontSize: '13px' }}> No audit records match the current filters.

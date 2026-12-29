@@ -56,7 +56,7 @@ export function processKeystroke(state, key, currentTime = Date.now()) {
         return state;
     }
 
-    const { paragraph, charIndex, charStates, duration, totalTyped, correctChars, incorrectChars, mistakes, backspaceCount } = state;
+    const { paragraph, charIndex, charStates, totalTyped, correctChars, incorrectChars, mistakes, backspaceCount } = state;
     const startTime = state.startTime || currentTime;
     const elapsedSeconds = Math.max(0.1, (currentTime - startTime) / 1000);
 

@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
-import { onSnapshot, doc } from 'firebase/firestore';
-import { db } from '../lib/firebase';
+
+
 import { FiTool, FiClock } from 'react-icons/fi';
 
 export default function MaintenancePage({ message }) {

@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import { Link, Navigate } from 'react-router-dom';
 import { collection, query, where, getDocs, limit, doc, getDoc } from 'firebase/firestore';
-import { db } from '../../lib/firebase';
+import { studentDb as db } from '../../lib/firebase';
 import { useStudentAuth } from '../../context/StudentAuthContext';
 import StudentPortalLayout from '../../components/StudentPortalLayout';
 import {
@@ -110,7 +110,7 @@ export default function StudentDashboard() {
         };
 
         loadDashboardData();
-    }, [student?.id]);
+    }, [student?.id, student?.studentId]);
 
     if (loading) return <div className="page-container" style={{ textAlign: 'center', paddingTop: '80px' }}>Loading...</div>;
     if (!isStudentAuthenticated) return <Navigate to="/playground" replace />;

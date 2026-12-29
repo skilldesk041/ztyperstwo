@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { collection, query, where, getDocs, orderBy } from 'firebase/firestore';
+import { collection, query, getDocs, orderBy } from 'firebase/firestore';
 import { db } from '../lib/firebase';
 import { useAuth } from '../context/AuthContext';
 import { FiZap, FiTarget, FiAward, FiTrendingUp, FiClock, FiBarChart2 } from 'react-icons/fi';
@@ -10,35 +10,34 @@ export default function Profile() {
     const [loading, setLoading] = useState(true);
 
     useEffect(() => {
-        loadHistory();
-    }, [user]);
-
-    const loadHistory = async () => {
-        if (!user) return;
-        try {
-            const compsSnap = await getDocs(query(collection(db, 'competitions'), orderBy('createdAt', 'desc')));
-            const results = [];
-            for (const compDoc of compsSnap.docs) {
-                try {
-                    const partRef = collection(db, 'competitions', compDoc.id, 'participants');
-                    const partSnap = await getDocs(partRef);
-                    const myResult = partSnap.docs.find(d => d.id === user.uid);
-                    if (myResult) {
-                        results.push({
-                            compId: compDoc.id,
-                            compTitle: compDoc.data().title || 'Competition',
-                            compDate: compDoc.data().createdAt,
-                            ...myResult.data(),
-                        });
-                    }
-                } catch (e) { /* skip */ }
+        async function loadHistory() {
+            if (!user) return;
+            try {
+                const compsSnap = await getDocs(query(collection(db, 'competitions'), orderBy('createdAt', 'desc')));
+                const results = [];
+                for (const compDoc of compsSnap.docs) {
+                    try {
+                        const partRef = collection(db, 'competitions', compDoc.id, 'participants');
+                        const partSnap = await getDocs(partRef);
+                        const myResult = partSnap.docs.find(d => d.id === user.uid);
+                        if (myResult) {
+                            results.push({
+                                compId: compDoc.id,
+                                compTitle: compDoc.data().title || 'Competition',
+                                compDate: compDoc.data().createdAt,
+                                ...myResult.data(),
+                            });
+                        }
+                    } catch { /* skip */ }
+                }
+                setHistory(results);
+            } catch (err) {
+                console.error('Error loading history:', err);
             }
-            setHistory(results);
-        } catch (err) {
-            console.error('Error loading history:', err);
+            setLoading(false);
         }
-        setLoading(false);
-    };
+        void loadHistory();
+    }, [user]);
 
     const bestWPM = history.length > 0 ? Math.max(...history.map(h => h.wpm || 0)) : 0;
     const avgWPM = history.length > 0 ? Math.round(history.reduce((s, h) => s + (h.wpm || 0), 0) / history.length) : 0;

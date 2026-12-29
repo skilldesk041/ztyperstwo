@@ -1,12 +1,12 @@
 import { useState, useEffect } from 'react';
-import { useNavigate } from 'react-router-dom';
-import { collection, onSnapshot, query, where, deleteDoc, doc } from 'firebase/firestore';
+
+import { collection, onSnapshot, deleteDoc, doc } from 'firebase/firestore';
 import { db } from '../../lib/firebase';
 import { useAuth } from '../../context/AuthContext';
 import { FiArrowLeft, FiClock, FiMapPin, FiUser, FiTrash2, FiRefreshCw } from 'react-icons/fi';
 
 export default function SessionHistory() {
-    const navigate = useNavigate();
+
     const { userData } = useAuth();
     const [logs, setLogs] = useState([]);
     const [loading, setLoading] = useState(true);

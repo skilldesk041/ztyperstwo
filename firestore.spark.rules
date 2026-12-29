@@ -79,6 +79,10 @@ service cloud.firestore {
 
     match /students/{id} {
       allow read: if staff() || loginService();
+      allow create: if loginService() &&
+        request.resource.data.source == 'event_enrollment' &&
+        request.resource.data.keys().hasAll(['studentId', 'name', 'phone', 'passwordHash', 'passwordSalt']) &&
+        !('password' in request.resource.data);
       allow write: if staff();
     }
 
@@ -107,6 +111,7 @@ service cloud.firestore {
     match /public_students/{id} {
       allow read: if true;
       allow delete: if staff();
+      allow create: if loginService() && request.resource.data.keys().hasOnly(['name','studentId','wpm','accuracy']);
       allow create, update: if staff() && request.resource.data.keys().hasOnly(['name','studentId','wpm','accuracy']);
     }
     match /users/{uid}/practice_sessions/{id} {
@@ -133,6 +138,12 @@ service cloud.firestore {
         request.resource.data.get('paymentStatus','pending') != 'paid';
       allow read: if group == 'event_enrollments' && request.auth != null &&
         ownsLog(resource.data.studentId);
+      allow read: if loginService() && group in ['event_enrollments', 'payments'];
+      allow create: if loginService() && group == 'event_enrollments';
+      allow update: if loginService() && group == 'events' &&
+        request.resource.data.diff(resource.data).affectedKeys().hasOnly(['currentParticipants', 'updatedAt']);
+      allow update: if loginService() && group == 'payments' &&
+        request.resource.data.diff(resource.data).affectedKeys().hasOnly(['eventEnrollmentId']);
       allow read, write: if staff() && group in ['adminLogs','announcements','appConfig',
         'batches','competition_history','competitions','enrollments','event_enrollments',
         'events','institutes','payments','users','winners','playground_rankings','superadminData'];
@@ -143,6 +154,9 @@ service cloud.firestore {
     }
     match /institutes/{id}/{group}/{item} {
       allow create: if group == 'payments' && request.resource.data.get('status', '') == 'pending';
+      allow read: if loginService() && group == 'payments';
+      allow update: if loginService() && group == 'payments' &&
+        request.resource.data.diff(resource.data).affectedKeys().hasOnly(['eventEnrollmentId']);
       allow read, write: if staff() && group in ['settings','payments'];
     }
   }

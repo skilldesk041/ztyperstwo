@@ -1,3 +1,5 @@
+import { compareParticipantsOverall } from "../../functions/competitionRanking.mjs";
+export { compareParticipantsOverall };
 /**
  * Calculate WPM (Words Per Minute) using standard 5-character normalization:
  * WPM = (correctCharacters / 5) / elapsedMinutes
@@ -47,21 +49,12 @@ export function calculateFinalScore(wpm, accuracy) {
  * 4. If tie → Higher WPM
  * 5. If tie → Stable lexical ID order
  */
-export function compareParticipantsOverall(a, b) {
-    const scoreDiff = (Number(b?.score) || 0) - (Number(a?.score) || 0);
-    if (scoreDiff !== 0) return scoreDiff;
-    const accDiff = (Number(b?.accuracy) || 0) - (Number(a?.accuracy) || 0);
-    if (accDiff !== 0) return accDiff;
-    const mistakeDiff = (Number(a?.mistakes) || 0) - (Number(b?.mistakes) || 0);
-    if (mistakeDiff !== 0) return mistakeDiff;
-    const wpmDiff = (Number(b?.wpm) || 0) - (Number(a?.wpm) || 0);
-    if (wpmDiff !== 0) return wpmDiff;
-    return String(a?.id || a?.studentId || '').localeCompare(String(b?.id || b?.studentId || ''));
-}
+
 
 /**
  * Sort participants by unified ranking rules
  */
+/** @template {import('../../functions/competitionRanking.mjs').Competitor} T @param {T[]} participants */
 export function rankParticipants(participants) {
     return [...participants]
         .sort(compareParticipantsOverall)
@@ -71,6 +64,7 @@ export function rankParticipants(participants) {
 /**
  * Format time from seconds to MM:SS
  */
+/** @param {number} seconds */
 export function formatTime(seconds) {
     const mins = Math.floor(seconds / 60);
     const secs = seconds % 60;

@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useMemo, useRef } from 'react';
 import { confirmDialog } from '../../components/ConfirmDialog';
 import { useNavigate, useSearchParams } from 'react-router-dom';
-import { collection, deleteDoc, doc, onSnapshot, updateDoc, addDoc, writeBatch } from 'firebase/firestore';
+import { collection, doc, onSnapshot, updateDoc, addDoc, writeBatch } from 'firebase/firestore';
 import { db } from '../../lib/firebase';
 import { useAuth } from '../../context/AuthContext';
 import { hashPasswordWeb } from '../../lib/crypto';
@@ -119,7 +119,8 @@ export default function StudentManager() {
     if (!viewId || students.length === 0) return;
     const found = students.find(s => s.id === viewId || s.studentId === viewId);
     if (found) {
-      setViewingStudent(found);
+      const openStudent = () => setViewingStudent(found);
+      window.setTimeout(openStudent, 0);
       const next = new URLSearchParams(searchParams);
       next.delete('view');
       setSearchParams(next, { replace: true });
@@ -181,10 +182,12 @@ export default function StudentManager() {
     };
   }, []);
 
-  // Reset to page 1 when filters/search/tab change
-  useEffect(() => {
+  const filtersKey = JSON.stringify([activeTab, searchQuery, sortOrder, filterBatch, filterCompetition, filterStatus]);
+  const [previousFilters, setPreviousFilters] = useState(filtersKey);
+  if (filtersKey !== previousFilters) {
+    setPreviousFilters(filtersKey);
     setCurrentPage(1);
-  }, [activeTab, searchQuery, sortOrder, filterBatch, filterCompetition, filterStatus]);
+  }
 
   // Unique options derived from real Firestore data
   const competitionOptions = useMemo(() => {
@@ -478,7 +481,7 @@ export default function StudentManager() {
   };
 
   // Filtered & Sorted list
-  const filteredStudents = useMemo(() => {
+  const filteredStudents = (() => {
     return students.filter(s => {
       if (activeTab === 'Active' && s.status !== 'Active') return false;
       if (activeTab === 'Inactive' && s.status !== 'Inactive' && s.status !== 'Pending') return false;
@@ -505,7 +508,7 @@ export default function StudentManager() {
       if (sortOrder === 'wpm') return (Number(b.wpm) || 0) - (Number(a.wpm) || 0);
       return 0;
     });
-  }, [students, activeTab, searchQuery, sortOrder, filterBatch, filterCompetition, filterStatus]);
+  })();
 
   // Real pagination
   const totalPages = Math.max(1, Math.ceil(filteredStudents.length / PAGE_SIZE));

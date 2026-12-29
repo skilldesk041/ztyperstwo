@@ -1,23 +1,14 @@
-/**
- * Server-Authoritative Competition Timer and Lifecycle Engine
- * Ensures admin closing/refreshing browser never halts or resets an ongoing competition.
- */
-
-/**
- * Calculates remaining competition time anchored to server startedAt timestamp
- * @param {string|number|Date} startedAt - ISO string or timestamp of match start
- * @param {number} duration - Match duration in seconds
- * @param {number} [currentTime=Date.now()] - Current epoch time in ms
- * @returns {{ timeLeft: number, elapsed: number, isExpired: boolean, progressPercent: number }}
- */
+/** @typedef {string|number|Date|{toMillis:()=>number}|{toDate:()=>Date}|null|undefined} ClockTime */
+/** @param {ClockTime} timestamp @returns {number} */
 export function toEpochMilliseconds(timestamp) {
-    if (timestamp && typeof timestamp.toMillis === 'function') return timestamp.toMillis();
-    if (timestamp && typeof timestamp.toDate === 'function') return timestamp.toDate().getTime();
+    if (timestamp && typeof timestamp === 'object' && 'toMillis' in timestamp && typeof timestamp.toMillis === 'function') return timestamp.toMillis();
+    if (timestamp && typeof timestamp === 'object' && 'toDate' in timestamp && typeof timestamp.toDate === 'function') return timestamp.toDate().getTime();
     if (timestamp instanceof Date) return timestamp.getTime();
     if (typeof timestamp === 'number') return timestamp;
-    return new Date(timestamp).getTime();
+    return typeof timestamp === 'string' ? Date.parse(timestamp) : NaN;
 }
 
+/** @param {ClockTime} startedAt @param {number} durationSeconds */
 export function calculateCountdownRemaining(startedAt, durationSeconds, currentTime = Date.now()) {
     const startedAtMs = toEpochMilliseconds(startedAt);
     const totalSeconds = Number(durationSeconds);
@@ -25,6 +16,7 @@ export function calculateCountdownRemaining(startedAt, durationSeconds, currentT
     return Math.max(0, totalSeconds - Math.floor(Math.max(0, currentTime - startedAtMs) / 1000));
 }
 
+/** @param {ClockTime} startedAt @param {number} duration */
 export function calculateAuthoritativeTimer(startedAt, duration = 60, currentTime = Date.now()) {
     if (!startedAt) {
         return {
@@ -65,6 +57,7 @@ export function calculateAuthoritativeTimer(startedAt, duration = 60, currentTim
  * Resolves the authoritative shared end time (in epoch ms) from endsAt or startedAt + duration.
  * Works with ISO strings, Firestore Timestamps, Date objects, and epoch numbers.
  */
+/** @param {ClockTime} startedAt @param {number} duration @param {ClockTime} [endsAt] */
 export function resolveDeadlineMs(startedAt, duration = 60, endsAt = null) {
     if (endsAt !== null && endsAt !== undefined && endsAt !== '') {
         const endsAtMs = toEpochMilliseconds(endsAt);
@@ -82,6 +75,7 @@ export function resolveDeadlineMs(startedAt, duration = 60, endsAt = null) {
  * Single authoritative timer calculator anchored to the shared competition deadline.
  * Uses Math.ceil(remainingMs / 1000) so all clients hit 00:00 simultaneously at the exact deadline.
  */
+/** @param {ClockTime} startedAt @param {number} duration @param {ClockTime} [endsAt] */
 export function calculateDeadlineTimer(startedAt, duration = 60, endsAt = null, currentTime = Date.now()) {
     const parsedDuration = Number(duration);
     const totalDurationSec = Number.isFinite(parsedDuration) && parsedDuration > 0 ? parsedDuration : 60;
@@ -117,6 +111,7 @@ export const TYPING_ACTIVITY_MS = 10_000;
 /**
  * Determines whether a participant's telemetry is stale (>15 seconds by default since last heartbeat)
  */
+/** @param {ClockTime} updatedAt */
 export function isParticipantStale(updatedAt, thresholdMs = 15000, currentTime = Date.now()) {
     if (!updatedAt) return true;
     const updatedMs = toEpochMilliseconds(updatedAt);
@@ -128,6 +123,7 @@ export function isParticipantStale(updatedAt, thresholdMs = 15000, currentTime =
  * Separates participant connection status from typing activity status.
  * Fresh telemetry counts as evidence of an active connection; pausing typing does not mark a participant offline.
  */
+/** @param {{updatedAt?:ClockTime,lastUpdate?:ClockTime,completedAt?:ClockTime,finished?:boolean,wpmHistory?:Array<{totalTyped?:number}>,totalTyped?:number,correctChars?:number}|null} participant */
 export function classifyParticipantPresence(participant, currentTime = Date.now(), isRoundEnded = false) {
     if (!participant) {
         return { connection: 'Unknown', activity: 'Waiting' };

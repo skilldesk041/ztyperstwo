@@ -3,7 +3,7 @@ import { useParams, Link } from 'react-router-dom';
 import { doc, getDoc, collection, getDocs } from 'firebase/firestore';
 import { db } from '../lib/firebase';
 import { rankParticipants } from '../lib/ranking';
-import { allocatePrizesFromSnapshot, formatINR } from '../lib/prizeEngine';
+import { allocatePrizesFromSnapshot } from '../lib/prizeEngine';
 import { FiAward, FiHome, FiDollarSign } from 'react-icons/fi';
 
 export default function Results() {
@@ -13,34 +13,33 @@ export default function Results() {
     const [loading, setLoading] = useState(true);
 
     useEffect(() => {
-        loadResults();
-    }, [compId]);
+        async function loadResults() {
+            try {
+                const compDoc = await getDoc(doc(db, 'competitions', compId));
+                let compData = null;
+                if (compDoc.exists()) {
+                    compData = compDoc.data();
+                    setCompetition(compData);
+                }
 
-    const loadResults = async () => {
-        try {
-            const compDoc = await getDoc(doc(db, 'competitions', compId));
-            let compData = null;
-            if (compDoc.exists()) {
-                compData = compDoc.data();
-                setCompetition(compData);
+                const partSnap = await getDocs(collection(db, 'competitions', compId, 'participants'));
+                const parts = partSnap.docs.map(d => ({ id: d.id, ...d.data() }));
+                const ranked = rankParticipants(parts);
+
+                // Allocate authorized prizes from financial snapshot if present
+                if (compData?.financialSnapshot) {
+                    const allocated = allocatePrizesFromSnapshot(ranked, compData.financialSnapshot);
+                    setParticipants(allocated);
+                } else {
+                    setParticipants(ranked);
+                }
+            } catch (err) {
+                console.error('Error loading results:', err);
             }
-
-            const partSnap = await getDocs(collection(db, 'competitions', compId, 'participants'));
-            const parts = partSnap.docs.map(d => ({ id: d.id, ...d.data() }));
-            const ranked = rankParticipants(parts);
-
-            // Allocate authorized prizes from financial snapshot if present
-            if (compData?.financialSnapshot) {
-                const allocated = allocatePrizesFromSnapshot(ranked, compData.financialSnapshot);
-                setParticipants(allocated);
-            } else {
-                setParticipants(ranked);
-            }
-        } catch (err) {
-            console.error('Error loading results:', err);
+            setLoading(false);
         }
-        setLoading(false);
-    };
+        void loadResults();
+    }, [compId]);
 
     if (loading) {
         return (

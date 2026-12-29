@@ -82,7 +82,7 @@ function download(rows) {
   link.click();
   setTimeout(() => URL.revokeObjectURL(link.href), 1000);
 }
-function Statistics({ rows, statusText, statusSub, live, final, ended, time, timer, duration, cached, sync, retry, full, auto, scroll, jump, orderedCount }) {
+function Statistics({ rows, statusText, statusSub, live, final, time, timer, duration, cached, retry, full, auto, scroll }) {
   function aggregate(key, max = false, decimals = 0) {
     const numbers = rows.map((p) => p[key]).filter(Number.isFinite);
     if (!numbers.length) return "—";
@@ -154,10 +154,10 @@ function Statistics({ rows, statusText, statusSub, live, final, ended, time, tim
         )}
       </div>
       <div className="kpi-grid">
-        {stats.map(({ Icon, label, value, tone }) => (
+        {stats.map(({ Icon: icon, label, value, tone }) => (
           <div key={label} className={"kpi-tile tone-" + tone}>
             <span className="kpi-icon">
-              <Icon size={20} />
+              {createElement(icon, { size: 20 })}
             </span>
             <div className="kpi-text">
               <strong>{value}</strong>
@@ -201,7 +201,10 @@ function Arena({ compId, retry }) {
     s?.status,
   );
   const round = compId ? null : s?.roundStartedAt;
-  const participants = feed?.round === round ? feed?.rows : null;
+  const isPreStart = !compId && s && (!round || s.status === "waiting" || s.status === "countdown");
+  const participants = useMemo(() => (
+    isPreStart ? [] : feed?.round === round ? feed?.rows : null
+  ), [isPreStart, feed, round]);
   const historyKey = compId
     ? "event_" + compId
     : round
@@ -234,7 +237,6 @@ function Arena({ compId, retry }) {
     if (!s || final) return;
     // Do not show premature participants before the competition has officially started.
     if (!compId && (!round || s.status === "waiting" || s.status === "countdown")) {
-      update({ round: round ?? null, rows: [] });
       return;
     }
     const source = compId
@@ -419,27 +421,6 @@ function Arena({ compId, retry }) {
             : "Starting Soon"
           : String(s.status || "Waiting for Start").replaceAll("_", " ");
   const time = ended ? "00:00" : live ? formatTime(timer.timeLeft) : "";
-  const info = {
-    Competition: title,
-    ID: compId || round,
-    Mode: s.mode,
-    Language: s.language,
-    Layout: s.keyboardLayout,
-    Words: s.paragraph?.trim().split(/\s+/).filter(Boolean).length,
-    Characters: s.paragraph?.length,
-    Difficulty: s.difficulty,
-    Scheduled: date(s.scheduledAt),
-    Start: date(started),
-    Deadline: date(s.endsAt),
-    "Duration (seconds)": s.duration,
-    Registered:
-      snapshot?.registrationCount ??
-      s.registrationCount ??
-      s.selectedStudentIds?.length,
-    Ranking: "Score, accuracy, fewer mistakes, WPM, ID",
-    "Minimum accuracy": s.minAccuracy,
-    Organizer: s.organizerName,
-  };
   async function share() {
     try {
       if (navigator.share) await navigator.share({ title, url: location.href });
@@ -461,15 +442,6 @@ function Arena({ compId, retry }) {
     jump("comparison");
   }
   const wordCount = s.paragraph?.trim().split(/\s+/).filter(Boolean).length;
-  const participantTotal = snapshot?.registrationCount ?? participants?.length ?? 0;
-  const shortDate =
-    started != null && Number.isFinite(toEpochMilliseconds(started))
-      ? new Date(toEpochMilliseconds(started)).toLocaleDateString("en-IN", {
-          day: "2-digit",
-          month: "short",
-          year: "numeric",
-        })
-      : "—";
   const statusSub = final
     ? "Final results are ready now."
     : ended
@@ -495,18 +467,14 @@ function Arena({ compId, retry }) {
               statusSub={statusSub}
               live={live}
               final={final}
-              ended={ended}
               time={time}
               timer={timer}
               duration={s.duration}
               cached={cached}
-              sync={sync}
               retry={retry}
               full={full}
               auto={auto}
               scroll={scroll}
-              jump={jump}
-              orderedCount={ordered.length}
             />
           )}
           <Podium rows={ordered} />

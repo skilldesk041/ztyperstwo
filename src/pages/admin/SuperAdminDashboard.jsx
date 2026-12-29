@@ -3,7 +3,7 @@ import { confirmDialog } from '../../components/ConfirmDialog';
 import { useNavigate } from 'react-router-dom';
 import { db, functions } from '../../lib/firebase';
 import { httpsCallable } from 'firebase/functions';
-import { collection, getDocs, onSnapshot, query, where, orderBy, limit as firestoreLimit, doc as fireDoc, setDoc, deleteDoc, updateDoc } from 'firebase/firestore';
+import { collection, getDocs, onSnapshot, doc as fireDoc, setDoc } from 'firebase/firestore';
 import { useSuperAdmin } from '../../context/SuperAdminContext';
 import {
     FiShield, FiUsers, FiActivity, FiLogOut, FiSun, FiMoon, FiSearch,
@@ -86,19 +86,13 @@ export default function SuperAdminDashboard() {
     const [savingPayment, setSavingPayment] = useState(false);
 
     // Content management
-    const [siteContent, setSiteContent] = useState({ siteName: 'Z Typers', tagline: '', faq: '', terms: '', privacy: '', bannerText: '' });
-    const [savingContent, setSavingContent] = useState(false);
 
     // Announcements
-    const [announcements, setAnnouncements] = useState([]);
-    const [newAnnouncement, setNewAnnouncement] = useState({ title: '', message: '', type: 'info' });
+    const [, setAnnouncements] = useState([]);
 
     // Site settings
-    const [siteSettings, setSiteSettings] = useState({ theme: 'dark', emailNotifications: true, maintenanceMessage: '' });
-    const [savingSettings, setSavingSettings] = useState(false);
 
     // System logs
-    const [systemLogs, setSystemLogs] = useState([]);
 
     // ── Verify auth (Supabase) ──
     useEffect(() => {
@@ -141,12 +135,10 @@ export default function SuperAdminDashboard() {
             if (snap.exists()) setPaymentConfig(prev => ({ ...prev, ...snap.data() }));
         });
         // Site content
-        const unsubContent = onSnapshot(fireDoc(db, 'appConfig', 'content'), snap => {
-            if (snap.exists()) setSiteContent(prev => ({ ...prev, ...snap.data() }));
+        const unsubContent = onSnapshot(fireDoc(db, 'appConfig', 'content'), () => {
         });
         // Site settings
-        const unsubSettings = onSnapshot(fireDoc(db, 'appConfig', 'settings'), snap => {
-            if (snap.exists()) setSiteSettings(prev => ({ ...prev, ...snap.data() }));
+        const unsubSettings = onSnapshot(fireDoc(db, 'appConfig', 'settings'), () => {
         });
         // Announcements
         const unsubAnn = onSnapshot(collection(db, 'announcements'), snap => {
@@ -170,7 +162,9 @@ export default function SuperAdminDashboard() {
     };
 
     useEffect(() => {
-        if (verified && tab === 'security') fetchAdminLogs();
+        if (!verified || tab !== 'security') return undefined;
+        const timer = setTimeout(() => { fetchAdminLogs(); }, 0);
+        return () => clearTimeout(timer);
     }, [verified, tab]);
 
     // ── Actions ──
@@ -346,73 +340,25 @@ export default function SuperAdminDashboard() {
     };
 
     // Save site content
-    const handleSaveContent = async () => {
-        setSavingContent(true);
-        try {
-            await setDoc(fireDoc(db, 'appConfig', 'content'), { ...siteContent, updatedAt: new Date().toISOString() }, { merge: true });
-            setActionMsg({ text: 'Content saved', type: 'success' });
-        } catch (e) { setActionMsg({ text: e.message, type: 'error' }); }
-        setSavingContent(false);
-    };
+    
 
     // Save site settings
-    const handleSaveSettings = async () => {
-        setSavingSettings(true);
-        try {
-            await setDoc(fireDoc(db, 'appConfig', 'settings'), { ...siteSettings, updatedAt: new Date().toISOString() }, { merge: true });
-            setActionMsg({ text: 'Settings saved', type: 'success' });
-        } catch (e) { setActionMsg({ text: e.message, type: 'error' }); }
-        setSavingSettings(false);
-    };
+    
 
     // Publish announcement
-    const handlePublishAnnouncement = async () => {
-        if (!newAnnouncement.title || !newAnnouncement.message) return;
-        try {
-            const id = Date.now().toString();
-            await setDoc(fireDoc(db, 'announcements', id), { ...newAnnouncement, createdAt: new Date().toISOString(), createdBy: currentUser?.email || 'super_admin' });
-            setActionMsg({ text: 'Announcement published', type: 'success' });
-            setNewAnnouncement({ title: '', message: '', type: 'info' });
-        } catch (e) { setActionMsg({ text: e.message, type: 'error' }); }
-    };
+    
 
     // Delete announcement
-    const handleDeleteAnnouncement = async (id) => {
-        if (!await confirmDialog('Delete this announcement?')) return;
-        try {
-            await deleteDoc(fireDoc(db, 'announcements', id));
-            setActionMsg({ text: 'Announcement deleted', type: 'success' });
-        } catch (e) { setActionMsg({ text: e.message, type: 'error' }); }
-    };
+    
 
     // Toggle event status
-    const handleToggleEvent = async (eventId, enabled) => {
-        try {
-            await updateDoc(fireDoc(db, 'events', eventId), { enabled, updatedAt: new Date().toISOString() });
-            setActionMsg({ text: enabled ? 'Event enabled' : 'Event disabled', type: 'success' });
-        } catch (e) { setActionMsg({ text: e.message, type: 'error' }); }
-    };
+    
 
     // Delete event
-    const handleDeleteEvent = async (eventId) => {
-        if (!await confirmDialog('Are you sure you want to delete this event?')) return;
-        try {
-            await deleteDoc(fireDoc(db, 'events', eventId));
-            setActionMsg({ text: 'Event deleted', type: 'success' });
-        } catch (e) { setActionMsg({ text: e.message, type: 'error' }); }
-    };
+    
 
     // Export data to CSV
-    const handleExportCSV = (dataArray, filename) => {
-        if (!dataArray.length) { setActionMsg({ text: 'No data to export', type: 'error' }); return; }
-        const headers = Object.keys(dataArray[0]);
-        const csv = [headers.join(','), ...dataArray.map(row => headers.map(h => JSON.stringify(row[h] ?? '')).join(','))].join('\n');
-        const blob = new Blob([csv], { type: 'text/csv' });
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement('a'); a.href = url; a.download = `${filename}.csv`; a.click();
-        URL.revokeObjectURL(url);
-        setActionMsg({ text: `Exported ${dataArray.length} rows to ${filename}.csv`, type: 'success' });
-    };
+    
 
     // ── Computed ──
     const totalAdmins = allUsers.filter(u => u.role === 'admin' || u.role === 'superadmin').length;

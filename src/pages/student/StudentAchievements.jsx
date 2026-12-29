@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import { Navigate } from 'react-router-dom';
 import { doc, getDoc } from 'firebase/firestore';
-import { db } from '../../lib/firebase';
+import { studentDb as db } from '../../lib/firebase';
 import { useStudentAuth } from '../../context/StudentAuthContext';
 import StudentPortalLayout from '../../components/StudentPortalLayout';
 import { BADGES } from '../../lib/achievements';
@@ -10,7 +10,7 @@ import { FiAward, FiLock, FiCheck } from 'react-icons/fi';
 export default function StudentAchievements() {
     const { student, isStudentAuthenticated, loading } = useStudentAuth();
     const [earnedBadges, setEarnedBadges] = useState([]);
-    const [dataLoading, setDataLoading] = useState(true);
+    const [, setDataLoading] = useState(true);
 
     useEffect(() => {
         if (!student?.id) return;

@@ -1,6 +1,6 @@
 import { useState, useEffect, useMemo } from 'react';
-import { useNavigate } from 'react-router-dom';
-import { collection, query, where, limit, getDocs, onSnapshot } from 'firebase/firestore';
+
+import { collection, query, where, limit, onSnapshot } from 'firebase/firestore';
 import { db } from '../../lib/firebase';
 import { useAuth } from '../../context/AuthContext';
 import {
@@ -144,7 +144,7 @@ const ActivityHeatmap = ({ logs }) => {
 };
 
 export default function Analytics() {
-    const navigate = useNavigate();
+
     const { userData } = useAuth();
     const [logs, setLogs] = useState([]);
     const [students, setStudents] = useState([]);

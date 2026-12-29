@@ -15,7 +15,7 @@ export default function EventAnalytics() {
   const [event, setEvent] = useState(null);
   const [eventMissing, setEventMissing] = useState(false);
   const [enrollments, setEnrollments] = useState([]);
-  const [historyRecord, setHistoryRecord] = useState(null);
+  const [storedHistory, setHistoryRecord] = useState(null);
   const [searchQuery, setSearchQuery] = useState('');
   const [loading, setLoading] = useState(true);
 
@@ -47,10 +47,10 @@ export default function EventAnalytics() {
     };
   }, [eventId]);
 
+  const historyRecord = event?.competitionId ? storedHistory : null;
   // Load real competition history metrics when linked to a competition
   useEffect(() => {
     if (!event?.competitionId) {
-      setHistoryRecord(null);
       return;
     }
     const unsub = onSnapshot(doc(db, 'competition_history', `event_${event.competitionId}`), (snap) => {

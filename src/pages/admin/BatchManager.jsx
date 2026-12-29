@@ -1,7 +1,7 @@
 import { useState, useEffect, useMemo } from 'react';
 import { confirmDialog } from '../../components/ConfirmDialog';
-import { useNavigate } from 'react-router-dom';
-import { collection, addDoc, deleteDoc, doc, onSnapshot, updateDoc, getDocs, query, where, setDoc } from 'firebase/firestore';
+
+import { collection, addDoc, deleteDoc, doc, onSnapshot, updateDoc, getDocs, query, where } from 'firebase/firestore';
 import { db } from '../../lib/firebase';
 import { useAuth } from '../../context/AuthContext';
 import {
@@ -10,7 +10,7 @@ import {
 } from 'react-icons/fi';
 
 export default function BatchManager() {
-    const navigate = useNavigate();
+
     const { userData } = useAuth();
     const [batches, setBatches] = useState([]);
     const [students, setStudents] = useState([]);

@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { useNavigate } from 'react-router-dom';
+
 import { collection, onSnapshot, query, where } from 'firebase/firestore';
 import { db } from '../../lib/firebase';
 import { useAuth } from '../../context/AuthContext';
@@ -10,7 +10,7 @@ import { Chart as ChartJS, CategoryScale, LinearScale, BarElement, ArcElement, T
 ChartJS.register(CategoryScale, LinearScale, BarElement, ArcElement, Title, Tooltip, Legend);
 
 export default function BatchHistory() {
-    const navigate = useNavigate();
+
     const { userData } = useAuth();
     const [batches, setBatches] = useState([]);
     const [history, setHistory] = useState([]);
@@ -23,7 +23,7 @@ export default function BatchHistory() {
     const instituteId = userData?.instituteId || '';
 
     useEffect(() => {
-        if (!instituteId) { setLoading(false); return; }
+        if (!instituteId) return;
         const q1 = query(collection(db, 'batches'), where('instituteId', '==', instituteId));
         const unsub1 = onSnapshot(q1, (snap) => {
             setBatches(snap.docs.map(d => ({ id: d.id, ...d.data() })));
@@ -63,7 +63,7 @@ export default function BatchHistory() {
                     <p className="page-subtitle">View competition history organized by batches</p>
                 </div>
 
-                {loading ? (
+                {instituteId && loading ? (
                     <div className="glass-card" style={{ textAlign: 'center', padding: '40px' }}>Loading...</div>
                 ) : batches.length === 0 ? (
                     <div className="glass-card" style={{ textAlign: 'center', padding: '48px' }}>

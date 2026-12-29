@@ -1,8 +1,8 @@
-import { useNavigate } from 'react-router-dom';
+
 import { FiLock, FiMail, FiAlertTriangle } from 'react-icons/fi';
 
 export default function AccountDisabled({ note, adminNote, onBack }) {
-    const navigate = useNavigate();
+
 
     return (
         <div style={{

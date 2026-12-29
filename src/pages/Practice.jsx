@@ -105,7 +105,7 @@ export default function Practice() {
       gain.connect(ctx.destination);
       osc.start(ctx.currentTime);
       osc.stop(ctx.currentTime + 0.025);
-    } catch (e) {}
+    } catch { /* Optional operation failed. */ }
   }, [settings.sound]);
 
   const generateText = useCallback((type, diff) => {
@@ -162,9 +162,11 @@ export default function Practice() {
           totalTyped: typingState.totalTyped,
           timestamp: new Date().toISOString(),
         };
-        setSessions(prev => [newSession, ...prev]);
+        Promise.resolve().then(() => {
+          setSessions(prev => [newSession, ...prev]);
+        });
         if (user?.uid) {
-          try { addDoc(collection(db, 'users', user.uid, 'practice_sessions'), { ...newSession, createdAt: new Date() }).catch(() => {}); } catch {}
+          try { addDoc(collection(db, 'users', user.uid, 'practice_sessions'), { ...newSession, createdAt: new Date() }).catch(() => {}); } catch (error) { console.warn("Practice session could not be saved", error); }
         }
       }
     }
@@ -183,7 +185,7 @@ export default function Practice() {
     }
   }, [typingState.status, playKeySound]);
 
-  const { paragraph, status, duration, timeLeft, wpm, accuracy, score, mistakes, totalTyped, charStates, charIndex } = typingState;
+  const { paragraph, status, duration, timeLeft, wpm, accuracy, score, charStates, charIndex } = typingState;
 
   const calculatedMetrics = useMemo(() => {
     if (!sessions || sessions.length === 0) return { streak: 0, testsCompleted: 0, currentSpeed: 0, currentAccuracy: 100, bestSpeed: 0, totalPracticeFormatted: '0m', totalKeysFormatted: '0', avgAccuracy: 100 };
@@ -195,10 +197,11 @@ export default function Practice() {
     const mins = Math.floor((totalSeconds % 3600) / 60);
     const totalKeys = sessions.reduce((acc, s) => acc + (s.totalTyped || 0), 0);
     const avgAcc = Math.round(sessions.reduce((acc, s) => acc + (s.accuracy || 0), 0) / sessions.length);
-    const sessionDates = Array.from(new Set(sessions.map(s => new Date(s.timestamp || Date.now()).toISOString().split('T')[0]))).sort().reverse();
-    let streak = 0;
     const today = new Date().toISOString().split('T')[0];
-    const yesterday = new Date(Date.now() - 86400000).toISOString().split('T')[0];
+    const sessionDates = Array.from(new Set(sessions.map(s => new Date(s.timestamp || today).toISOString().split('T')[0]))).sort().reverse();
+    let streak = 0;
+
+    const yesterday = new Date(Date.parse(today) - 86400000).toISOString().split('T')[0];
     if (sessionDates.includes(today) || sessionDates.includes(yesterday)) streak = sessionDates.length;
     else streak = Math.min(sessionDates.length, 1);
     return { streak, testsCompleted, currentSpeed: latest.speed, currentAccuracy: latest.accuracy, bestSpeed, totalPracticeFormatted: hours > 0 ? `${hours}h ${mins}m` : `${mins}m`, totalKeysFormatted: totalKeys.toLocaleString(), avgAccuracy: avgAcc };
@@ -213,7 +216,7 @@ export default function Practice() {
     monday.setHours(0, 0, 0, 0);
     const dailyMinutes = [0, 0, 0, 0, 0, 0, 0];
     sessions.forEach(s => {
-      const sessionDate = new Date(s.timestamp || Date.now());
+      const sessionDate = new Date(s.timestamp || now);
       const diffDays = Math.floor((sessionDate - monday) / (1000 * 60 * 60 * 24));
       if (diffDays >= 0 && diffDays < 7) dailyMinutes[diffDays] += (s.durationSeconds || 60) / 60;
     });
