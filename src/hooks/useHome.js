@@ -3,9 +3,9 @@ import {
   collection,
   doc,
   getCountFromServer,
+  getDoc,
   getDocs,
   limit,
-  onSnapshot,
   query,
   where,
 } from 'firebase/firestore';
@@ -48,6 +48,35 @@ function readPublic() {
   ).then((rows) => rows.filter(Boolean));
   return cache;
 }
+let homeCache = null,
+  homeCacheExpires = 0;
+
+function readHomeLive() {
+  if (homeCache && homeCacheExpires > Date.now()) return homeCache;
+  homeCacheExpires = Date.now() + 60000;
+  homeCache = Promise.all([
+    getDoc(doc(db, 'settings', 'home', 'versions', 'published'))
+      .then((snap) => {
+        try {
+          return parseHome(snap.data()?.json || '{}');
+        } catch {
+          return defaults;
+        }
+      })
+      .catch(() => defaults),
+    getDocs(
+      query(
+        collection(db, 'competitions'),
+        where('status', '==', 'active'),
+        limit(10),
+      ),
+    )
+      .then((s) => list(s))
+      .catch(() => []),
+  ]).then(([content, rounds]) => ({ content, rounds }));
+  return homeCache;
+}
+
 const list = (s) => s.docs.map((d) => ({ ...d.data(), id: d.id }));
 export default function useHome() {
   const [content, setContent] = useState(defaults);
@@ -68,26 +97,13 @@ export default function useHome() {
   }, [now, ready]);
   useEffect(() => {
     let active = true;
-    const off = onSnapshot(
-      doc(db, 'settings', 'home', 'versions', 'published'),
-      (snap) => {
-        try {
-          setContent(parseHome(snap.data()?.json || '{}'));
-        } catch {
-          setContent(defaults);
-        }
-      },
-      () => {},
-    );
-    const stop = onSnapshot(
-      query(
-        collection(db, 'competitions'),
-        where('status', '==', 'active'),
-        limit(10),
-      ),
-      (s) => setRounds(list(s)),
-      () => setRounds([]),
-    );
+    // Use cached one-shot reads instead of short-lived onSnapshot streams to avoid
+    // Firestore SDK 12.9.0 WatchChangeAggregator b815/ca9 crashes on fast route changes.
+    readHomeLive().then(({ content: nextContent, rounds: nextRounds }) => {
+      if (!active) return;
+      setContent(nextContent);
+      setRounds(nextRounds);
+    });
     const timer = setTimeout(() => {
       trackHome('homepage_viewed');
       readPublic().then((rows) => {
@@ -106,8 +122,6 @@ export default function useHome() {
     }, 100);
     return () => {
       active = false;
-      off();
-      stop();
       clearTimeout(timer);
     };
   }, []);
